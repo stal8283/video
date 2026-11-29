@@ -230,16 +230,6 @@ for w in ("vegetarians", "ash", "stronger", "sticks", "heartthrob", "expensive",
           "historians", "sweat", "cream", "all", "believing", "epilepsy"):
     add(pop(), wt(w) - 0.02, -9)
 
-# ---------------- arena crowd ----------------
-arena = [(0.0, wt("ten", 2) - 0.1), (R.T8 - 0.1, wt("in", 1)), (R.T6 - 0.1, wt("because")), (R.WEIRDER, R.T5 - 0.1),
-         (R.T4 - 0.1, wt("and", 2)), (R.T3 - 0.1, R.T2 - 0.1)]
-for a, b in arena:
-    add(crowd(b - a + 0.4), a, -15, fade_out=0.3)
-add(crowd(2.2, lambda t: 0.6 + 0.9 * np.exp(-((t - 0.6) / 0.5) ** 2)), R.T7 - 0.1, -8)       # fans scream
-add(crowd(2.0, lambda t: 0.7 + 0.8 * np.exp(-((t - 0.5) / 0.6) ** 2)), wt("people"), -11)     # "barley men!" jeer
-add(crowd(1.6, lambda t: 0.5 + 1.0 * np.exp(-((t - 0.4) / 0.4) ** 2)), wt("death") + 0.1, -10)  # cheer when he gets up
-add(crowd(1.6, lambda t: 0.6 + 0.9 * np.exp(-((t - 0.3) / 0.4) ** 2)), wt("fought"), -9)
-
 # ---------------- literal foley ----------------
 for k, f0 in enumerate((520, 610, 470)):                         # hook sword clashes
     add(clang(f0), 0.35 + k * 0.3, -5)
