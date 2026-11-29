@@ -14,8 +14,8 @@ BLACK, BROWN, GREY = (26, 22, 20), (92, 58, 30), (196, 192, 184)
 
 # skin: 0 tan 1 light tan 2 deeper tan 3 ruddy 4 dark
 BLK, DBR, GRY, AUB = (26, 22, 20), (60, 38, 20), (170, 168, 162), (120, 60, 30)
-def H(box, hat_y=None, scale=1.7, tilt=0, **ident):
-    return dict(box=box, hat_y=hat_y, scale=scale, tilt=tilt, ident=ident)
+def H(box, hat_y=None, scale=1.7, tilt=0, tuck=0.13, **ident):
+    return dict(box=box, hat_y=hat_y, scale=scale, tilt=tilt, tuck=tuck, ident=ident)
 HERO = dict(skin=1, brow_col=1, hair=BLK, nose="lines", wrinkles=0, eye_sz=1.05, long=1.1, wide=0.92, jaw=1.0, stubble=True)
 COMM = dict(skin=3, brow_col=4, beard=DBR, nose="bulb", wrinkles=1, eye_sz=1.0, long=1.05)
 SPEC = dict(skin=1, brow_col=3, hair=GRY, stubble=True, nose="hook", wrinkles=2, eye_sz=0.95, long=1.08)
@@ -27,11 +27,11 @@ CHARS = {
     "G2b": dict(heads=[H((315, 250, 150, 250), scale=1.45, tilt=-8, skin=3, brow_col=0, beard=(70, 60, 52), nose="bulb", wrinkles=2, long=1.12, jaw=1.0)]),
     "G3a": dict(heads=[H((315, 115, 138, 175), scale=1.55, skin=1, brow_col=3, hair=GRY, mustache=True, stubble=True, nose="lines", wrinkles=2, eye_sz=0.9, long=1.08)]),
     "G4a": dict(heads=[H((300, 90, 130, 155), scale=1.55, skin=1, brow_col=0, hair=BLK, nose="lines", wrinkles=0, eye_sz=1.12, long=1.1, wide=0.88, lashes=True)]),
-    "G5a": dict(heads=[H((315, 255, 130, 150), hat_y=262, scale=1.65, **COMM)]),
-    "G5b": dict(heads=[H((345, 200, 130, 155), hat_y=210, scale=1.65, **COMM)]),
+    "G5a": dict(heads=[H((315, 255, 130, 150), hat_y=196, scale=1.8, tuck=0.22, **COMM)]),
+    "G5b": dict(heads=[H((345, 200, 130, 155), hat_y=190, scale=1.8, tuck=0.22, **COMM)]),
     "G6a": dict(heads=[H((190, 100, 115, 170), scale=1.6, **SPEC)]),
     "G6b": dict(heads=[H((232, 80, 118, 165), scale=1.6, **SPEC)]),
-    "G7a": dict(heads=[H((307, 215, 115, 150), hat_y=228, scale=1.6, skin=1, brow_col=4, nose="lines", wrinkles=0, eye_sz=1.12, long=1.1, wide=0.86, lashes=True)]),
+    "G7a": dict(heads=[H((307, 215, 115, 150), hat_y=186, scale=1.75, tuck=0.2, skin=1, brow_col=4, nose="lines", wrinkles=0, eye_sz=1.12, long=1.1, wide=0.86, lashes=True)]),
     "G8a": dict(heads=[H((315, 92, 130, 184), scale=1.5, skin=3, brow_col=1, nose="bulb", wrinkles=1, stubble=True, eye_sz=0.95, long=1.1)], front=(320, 200, 400, 340)),
     "G9a": dict(heads=[H((100, 345, 107, 131), hat_y=350, scale=1.6, skin=1, brow_col=0, lashes=True, wrinkles=0, long=1.05, eye_sz=1.1),
                        H((330, 353, 115, 131), hat_y=358, scale=1.6, skin=3, brow_col=4, lashes=True, wrinkles=0, long=1.08, eye_sz=1.15, mole=True),
@@ -95,7 +95,7 @@ def sprite(name, exprs):
         if h.get("tilt"):
             f = f.rotate(h["tilt"], resample=Image.BICUBIC, expand=True)
         fx = int(x + w / 2 - f.width / 2)
-        fy = int(h["hat_y"] - oy - f.height * 0.13) if h["hat_y"] is not None else int(y + hh * 0.5 - f.height / 2)
+        fy = int(h["hat_y"] - oy - f.height * h.get("tuck", 0.13)) if h["hat_y"] is not None else int(y + hh * 0.5 - f.height / 2)
         faces.append((f, fx, fy, h, W))
     pad_l = max([0] + [-fx for f, fx, fy, h, W in faces])
     pad_t = max([0] + [-fy for f, fx, fy, h, W in faces])
