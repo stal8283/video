@@ -199,3 +199,19 @@ Both are ~49 s, cut every **1.1–1.3 s**, and are mastered at **−6.7 LUFS**. 
 ### Hook
 - **0–1 s:** the hero walks in and then does something absurd straight away (points a gun at the camera, goes dizzy with stars) while the title is read.
 - **No intro card.** The first frame is already the scene.
+
+
+## 12. Shared toolkit (`lib/`): use it for every new video
+- **`lib/faces.py`:** cartoon heads with `st["view"]` set to `front` / `left` / `right` / `back`.
+  - **Profile:** the nose pokes past the outline, the ear sits at the back, and features are clipped to the head.
+  - **Back:** skin with a hair cap or a bald ring (`bald_ring=True`, `back_hair=`).
+  - **New expressions:** `skeptical` (uneven eyes), `wink`, `tongue`, `greedy` ($ eyes), `focused`, `love` (closed happy eyes).
+  - **Mouths:** open mouths have a red inside and tongue.
+- **`lib/characters.py`:** `configure(project_dir, CHARS)` and `H(box, hat_y, scale, tilt, tuck, view, **identity)`.
+  - `sprite`, `sprite_h`, and `head_pos(name, x, feet, height)`, which anchors effects to the cartoon head on screen.
+- **`lib/fx.py`:** `orbit_stars`, `ear_steam`, `thought_bubble`, `money_rain`, `flock` (birds / butterflies), `lightning`, `sparks`, `zzz`, `puff`, `zoom_blur`, `screen_shake`.
+  - `fall_motion(mode="tip" | "launch")` handles the collapse-out-of-frame and the face-down landing.
+- **`lib/music.py`:**
+  - `make_bed(duration, bpm=120)` gives a quirky pizzicato, bassoon and 808 bed measured to match the references (123 BPM, same bass balance).
+  - Sparse SFX: `boing`, `slide_whistle`, `fall_whistle`, `thud`, `zap`, `kaching`, `pop`, `coo`, `record_scratch`, `wobble`, `gulp`, `drumroll_hit`.
+- **`lib/keyer.py`:** `PROJECT=<dir> KEY_PREFIXES=TSPI python3 lib/keyer.py` keys the green-screen images into `cut/`.
