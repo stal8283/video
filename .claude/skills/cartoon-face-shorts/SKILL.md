@@ -127,3 +127,75 @@ Still to add for REF2 parity:
 - [ ] A visual SFX lands on every entrance, reveal and face change.
 - [ ] The ending cuts on the punchline or the final number, so it loops.
 - [ ] Facts checked; legends labelled as legends.
+
+
+---
+
+## 11. Deep study #3: Picasso and Van Gogh references (the gold standard)
+
+Both are ~49 s, cut every **1.1–1.3 s**, and are mastered at **−6.7 LUFS**. These are the closest match to what we're aiming for. Where they differ from earlier sections, they win.
+
+### One hero, many poses
+- **The main character is in almost every shot**, always in the same signature outfit (Picasso: striped shirt; Van Gogh: straw hat and blue jacket). Other characters (waiter, art critic, wife, rival painter) only appear for their own beat.
+- That needs **15–20 AI poses of the same hero**:
+  - standing front
+  - walking toward the camera
+  - **back view**
+  - **side view** (painting at an easel, pushing)
+  - sitting
+  - lying in bed
+  - hands on head
+  - holding a prop
+  - falling or lying face-down
+  - pointing a prop at the camera
+  - close-up with a brush in his mouth
+- **Recurring "Like & Subscribe" character:** a bald old man in a brown coat with his own cartoon face holds the wooden sign. He stands or peeks from behind furniture in the background of 5+ shots.
+
+### Head orientation (most important new detail)
+- **Front pose:** a front cartoon face.
+- **Side or three-quarter pose:** a **profile face**. Both eyes are shifted toward the facing side (or just one eye), the nose is a single line jutting out, the mouth sits at the front edge, and the beard or hair fills the back of the head.
+- **Back view:** the **back of the cartoon head**, plain skin colour with a ring of hair (Picasso's grey side tufts) and no features.
+- **Tilted body** (falling, leaning): the head rotates with the body.
+
+### Face style details
+- **Head size:** ~1.4–1.6× the real head, with a thick black outline and flat skin. Each hero has his own skin tone, e.g. orange-tan for Van Gogh, peach for Picasso.
+- **Eyes:** white with a thick outline and tiny pupils. Characters often have **asymmetric eyes**: one squinting or half-lidded and one wide, or a wink. Grey eye bags.
+- **Nose and mouth:** a two-line nose with a nostril curl and a small mouth. Open mouths show a **red tongue or red inside**.
+- **Hair and beards:** a rough, textured mass drawn to the hero's real colours (ginger for Van Gogh, grey tufts for Picasso). The real hat stays on top.
+- **Gag eyes and extras:**
+  - spiral eyes with **stars orbiting the hat**
+  - $ eyes during money rain
+  - blue tear streams
+  - X eyes when he collapses
+  - pink cheeks on women
+  - a red tongue sticking out
+- **Pose sells the emotion:** e.g. a hands-on-head pose for shock. Ask for these poses when generating the images.
+
+### Motion inside shots (why the references never feel static)
+- **Walk-ins:** the hero walks in from the frame edge during the first second (Picasso at 0:00.3).
+- **Falls:** the hero is launched out of a doorway and lands face-down in the foreground, in a close-up that rotates with the body (Van Gogh 0:15.9–0:16.4).
+- **Collapses:** on "died", the hero **tips sideways out of frame**, and the shot holds on the empty road.
+- **Action pose swaps:** e.g. painting → shoving the easel over (0:04.4), with the easel tipping.
+- **Particle gags:**
+  - full-screen money rain
+  - butterflies swarming for hallucinations
+  - a thought bubble holding a mini image
+  - steam puffs from the ears when angry
+  - paint splats and blood marks
+- **POV hands shots:** first-person hands drawing on a napkin or grabbing at butterflies. No face, just hands.
+- **Object inserts:** a wardrobe full of striped shirts, a stack of 800 paintings.
+- **Transitions:** a radial zoom-blur cut into a new location, and **punch-in close-ups** of the same scene.
+
+### Sound (correcting my earlier mixes)
+- **Music:** one **continuous quirky beat at ~120 BPM** (detected: Van Gogh 117, Picasso 123), bass-heavy, in a tritone-flavoured key (C / F# / G) that reads as weird and funny. It sits **~10 dB under the voice** and never stops or ducks out.
+- **SFX are sparse:** only ~6 distinct effects in the Van Gogh music stem.
+  - the intro hook
+  - big gags: fall, collapse, money rain
+  - a wobbly tone for hallucination
+- **No whoosh on every cut and no pop on every face change.** That clutter is what made our mixes sound busy.
+- **No crowd beds or ambience loops.** Music, voice and a few comic hits are all there is.
+- **Master:** about −7 LUFS, dense.
+
+### Hook
+- **0–1 s:** the hero walks in and then does something absurd straight away (points a gun at the camera, goes dizzy with stars) while the title is read.
+- **No intro card.** The first frame is already the scene.
