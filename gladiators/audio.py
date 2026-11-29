@@ -99,7 +99,7 @@ for t in (WEIRDER := R.WEIRDER, R.WEIRDEST):
     put("riser", t - 2.4, -9, fade_out=0.02)
     put("impact", t + 0.05, -4)
 put("impact2", 0.0, -6)                                     # cold-open hit
-put("sting", wt("honey"), -10)
+put("sting", wt("blood"), -10)
 
 # ---- whoosh on every cut ----
 for t, _ in R.SHOTS[1:]:
@@ -111,31 +111,29 @@ for t, b in R.BADGES:
         add(boing(), t - 0.05, -10)
 
 # ---- face changes / gags ----
-pops = [wt("invented"), wt("hooves"), wt("died"), wt("shaved"), wt("sprouted"), wt("kind"), wt("paid"), wt("lots"),
-        wt("weirder"), wt("late"), wt("sand"), wt("teeth"), wt("heavy"), wt("crocodile"), wt("dung"), wt("all"),
-        wt("bite"), wt("instead")]
+pops = [wt("vegetarians"), wt("ash"), wt("stronger"), wt("sticks"), wt("break"), wt("heartthrob"), wt("death"),
+        wt("expensive"), wt("weirder"), wt("female"), wt("banned"), wt("fortune"), wt("historians"), wt("sweat"),
+        wt("cream"), wt("all"), wt("believing"), wt("epilepsy")]
 for t in pops:
     put("pop", t - 0.02, -14)
-
 # literal foley
-add(ding(), wt("toothpaste") + 0.05, -8)                     # sparkle teeth
-add(moo(), wt("crushed") + 0.15, -9)                         # ox
-put("poof", wt("shaved") + 0.2, -8)                          # eyebrows gone
-add(ding(2400, 0.8), wt("sprouted") + 0.3, -9)
-add(np.concatenate([crunch(0.4), crunch(0.4)]), wt("paid") + 0.05, -14)  # coins
-add(hiccup(), wt("lots") + 0.5, -6)
-add(hiccup(), wt("lots") + 1.1, -7)
-put("door", wt("strike"), -16)                               # sign thump
 for k in range(3):
-    add(crunch(0.35), wt("grit") + 0.15 + k * 0.33, -4)      # sandy bread crunch
-add(ding(2000, 0.5), wt("makeup") + 0.05, -10)
-put("clothdrop", wt("threw") + 0.1, -10)                     # brain splat
-put("swoosh", wt("threw"), -8)
-put("dissolve", wt("pulled") + 0.1, -16)                     # squelchy pull
-add(buzz(R.DUR - wt("flies") + 0.3), wt("flies"), -9)        # flies
-put("wind", 0.0, -24, length=2.9)                            # desert air on the hook
-put("wave", wt("control") - 0.4, -22)                        # Nile lapping
-
+    add(crunch(0.25), 0.4 + k * 0.28, -8)                    # clashing hook
+put("impact2", 0.45, -8)
+for k in range(5):
+    add(crunch(0.2), wt("ate") + k * 0.3, -12)               # chewing
+add(ding(), wt("stronger") + 0.05, -9)
+put("door", wt("sticks"), -12)                               # stick thwack
+add(boing(), wt("break") + 0.05, -10)
+add(ding(2600, 0.7), wt("heartthrob"), -10)
+add(boing(), wt("death") + 0.1, -8)                          # he pops back up alive
+add(np.concatenate([crunch(0.4), crunch(0.4)]), wt("expensive") + 0.05, -12)
+put("impact", wt("fought") - 0.05, -9)
+add(np.concatenate([crunch(0.4), crunch(0.4), crunch(0.4)]), wt("fortune") + 0.05, -12)
+add(hiccup(), wt("know") + 0.1, -10)
+add(ding(2000, 0.5), wt("cream") + 0.05, -10)
+add(hiccup(), wt("epilepsy") + 0.2, -8)
+put("wind", 0.0, -26, length=R.DUR, loop=True)               # arena air
 peak = np.abs(out).max()
 out *= 0.95 / max(peak, 1e-9)
 pcm = (out * 32767).astype(np.int16)
