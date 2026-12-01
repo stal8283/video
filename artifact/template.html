@@ -1,0 +1,348 @@
+<title>Salle d'oral TCF Canada</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: an exam-day paper trail (convocation → waiting room) that opens onto a dark, quiet exam room. */
+:root {
+  --paper: #f3f4f1;       /* forms, convocation */
+  --sheet: #ffffff;
+  --ink: #1b2330;
+  --muted: #5d6877;
+  --rule: #d9ddd6;
+  --accent: #1f4e8c;      /* IFA-blue ink stamp */
+  --accent-ink: #ffffff;
+  --rec: #d33a2c;
+  --ok: #2f7d4f;
+  --room: #11161d;        /* the exam room stays dark in both themes */
+  --room-2: #1a212b;
+  --room-line: #2a3340;
+  --room-ink: #e8ecf1;
+  --room-muted: #9aa5b3;
+  --notes: #fbf7e9;
+  --notes-ink: #23262b;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #151a21; --sheet: #1c232d; --ink: #e6eaf0; --muted: #9ba6b4; --rule: #2c3542;
+    --accent: #7fa8e0; --accent-ink: #0f1620; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #151a21; --sheet: #1c232d; --ink: #e6eaf0; --muted: #9ba6b4; --rule: #2c3542;
+  --accent: #7fa8e0; --accent-ink: #0f1620; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+h3 { font-size: 1.02rem; font-weight: 600; }
+p { margin: 0; }
+.label { font: 700 .72rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+.fine { font-size: .8rem; color: var(--muted); }
+button, input, select, textarea { font: inherit; }
+button { border-radius: 8px; padding: .65rem 1.1rem; cursor: pointer; border: 1px solid transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.secondary { background: var(--sheet); color: var(--ink); border-color: var(--rule); }
+.ghost { background: transparent; color: var(--muted); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+.screen { display: none; }
+.screen.active { display: block; }
+.page { max-width: 760px; margin: 0 auto; padding-block: 2.2rem 3rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 1.1rem; }
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1.2rem 1.3rem; display: grid; gap: .9rem; min-width: 0; }
+
+/* home */
+.hero { display: grid; gap: .7rem; }
+.hero .lead { font-size: 1.08rem; color: var(--muted); max-width: 40rem; }
+.timeline { display: grid; grid-template-columns: 2fr 5.5fr 4.5fr; gap: 4px; font: 600 .74rem/1.2 var(--mono); }
+.timeline div { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .55rem; display: grid; gap: .15rem; min-width: 0; }
+.timeline b { font-size: .95rem; color: var(--accent); }
+.timeline span { color: var(--muted); font-weight: 500; }
+label.field { display: grid; gap: .3rem; font-weight: 500; }
+input, select, textarea { width: 100%; padding: .6rem .7rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); }
+textarea { min-height: 110px; resize: vertical; }
+fieldset { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: .6rem .9rem; display: grid; gap: .35rem; }
+legend { font-weight: 600; padding: 0 .3rem; }
+label.opt { display: flex; gap: .6rem; align-items: flex-start; }
+label.opt input { width: auto; margin-top: .3rem; }
+.notice { background: color-mix(in srgb, var(--rec) 12%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--rec) 35%, var(--rule)); border-radius: 8px; padding: .7rem .9rem; font-size: .9rem; }
+
+/* waiting room */
+.wait { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; align-items: start; }
+@media (max-width: 720px) { .wait { grid-template-columns: 1fr; } }
+.convocation { border-top: 6px solid var(--accent); }
+.convocation dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0; }
+.convocation dt { color: var(--muted); }
+.convocation dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.convocation .num { font-family: var(--mono); }
+.rules { padding-left: 1.1rem; margin: 0; display: grid; gap: .35rem; }
+
+/* exam room */
+#screen-room { background: var(--room); color: var(--room-ink); min-height: 100%; }
+#screen-room.active { display: block; }
+.room-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding-block: .7rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--room-line); }
+.room-bar .sub { color: var(--room-muted); }
+.clock { display: flex; gap: .9rem; align-items: center; }
+.rec { font: 700 .72rem var(--mono); color: var(--rec); display: inline-flex; gap: .35rem; align-items: center; }
+.rec i { width: 8px; height: 8px; border-radius: 50%; background: var(--rec); animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+#phase { color: var(--room-muted); font: 500 .8rem var(--mono); }
+#timer { font: 700 1.7rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+#timer.low { color: var(--rec); }
+.room { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; max-width: 1200px; margin: 0 auto; padding-block: 1rem 2rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (max-width: 860px) { .room { grid-template-columns: 1fr; } }
+.stage, .side { display: grid; gap: .8rem; align-content: start; min-width: 0; }
+.avatar-wrap { position: relative; border-radius: 14px; overflow: hidden; background: #000; }
+#avatar { display: block; width: 100%; height: auto; max-width: 100%; }
+.plate { position: absolute; left: 12px; bottom: 12px; background: rgba(0,0,0,.62); color: #fff; font: 500 .75rem var(--mono); padding: .25rem .55rem; border-radius: 6px; }
+#said { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); width: 90%; background: rgba(8,12,18,.8); color: #fff; padding: .55rem .85rem; border-radius: 8px; text-align: center; font-size: .95rem; }
+#head { transform-origin: 200px 300px; transition: transform .6s ease; }
+.avatar-wrap[data-state="listening"] #head { transform: rotate(-2.5deg); }
+.avatar-wrap[data-state="thinking"] #head { transform: rotate(1.5deg) translateY(2px); }
+.avatar-wrap.nod[data-state="listening"] #head { transform: rotate(-2.5deg) translateY(5px); }
+.avatar-wrap[data-state="writing"] #pen, .avatar-wrap[data-state="listening"] #pen { animation: write .5s infinite alternate; }
+@keyframes write { to { transform: translate(14px, 2px); } }
+.pupil { transition: transform .4s; }
+#lids { transition: height .07s; }
+@media (prefers-reduced-motion: reduce) { #head, .pupil { transition: none; } .rec i, #pen { animation: none !important; } }
+
+.turnrow { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.turn { font: 600 .82rem var(--mono); padding: .3rem .7rem; border-radius: 999px; background: var(--room-2); border: 1px solid var(--room-line); }
+.turn.you { background: #1d4a2e; border-color: #2c6b44; }
+.turn.them { background: #4b2723; border-color: #6e3a33; }
+#interim { color: var(--room-muted); font-style: italic; min-height: 1.4em; }
+#btn-talk { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; padding: 1rem; font-weight: 700; font-size: 1.05rem; background: #234a7e; color: #fff; border: 1px solid #3a679f; border-radius: 12px; }
+#btn-talk i { width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+#btn-talk.on { background: var(--rec); border-color: #ef6a5c; }
+#btn-talk.on i { animation: blink .9s infinite; }
+.controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+#screen-room .secondary { background: var(--room-2); color: var(--room-ink); border-color: var(--room-line); }
+#screen-room .ghost { color: var(--room-muted); }
+#mic-note, #brain-note { color: var(--room-muted); font-size: .85rem; }
+.typed { display: flex; gap: .5rem; }
+.typed input { background: var(--room-2); color: var(--room-ink); border-color: var(--room-line); }
+.confirm { background: var(--room-2); border: 1px solid var(--rec); border-radius: 10px; padding: .8rem 1rem; display: grid; gap: .6rem; }
+.panel { background: var(--room-2); border: 1px solid var(--room-line); border-radius: 12px; padding: 1rem 1.1rem; display: grid; gap: .5rem; min-width: 0; }
+.panel .label { color: #ffb4a8; }
+.panel .roles { color: var(--room-muted); font-size: .9rem; }
+#notes { min-height: 190px; background: var(--notes); color: var(--notes-ink); border: 0; font-family: var(--mono); font-size: .9rem; line-height: 1.7; background-image: repeating-linear-gradient(transparent 0 calc(1.7em - 1px), #d8d0b8 calc(1.7em - 1px) 1.7em); }
+#log { max-height: 46vh; overflow: auto; font-size: .9rem; display: grid; gap: .4rem; }
+#log .ex b { color: #ffb4a8; }
+#log .ca b { color: #9fdcb5; }
+
+/* results */
+.score { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+.big { font: 800 3.2rem/1 var(--display); }
+.big small { font-size: 1.2rem; color: var(--muted); }
+.nclc { font: 700 1rem var(--mono); background: var(--accent); color: var(--accent-ink); padding: .35rem .7rem; border-radius: 6px; }
+.task-card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1.1rem 1.2rem; display: grid; gap: .6rem; }
+.pill { font: 600 .8rem var(--mono); color: var(--accent); margin-left: .4rem; }
+.fix { border-left: 3px solid var(--rec); padding: .2rem .8rem; display: grid; gap: .15rem; }
+.fix .dit { text-decoration: line-through; color: var(--muted); }
+.fix .mieux { font-weight: 600; }
+.fix .why { font-size: .88rem; color: var(--muted); }
+.tline { margin: .25rem 0; }
+.tline b { display: inline-block; min-width: 6.5rem; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; }
+details summary { cursor: pointer; font-weight: 600; }
+ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+</style>
+
+<!-- 1. ACCUEIL -->
+<section id="screen-home" class="screen active">
+  <div class="page">
+    <div class="hero">
+      <p class="label">TCF Canada · Expression orale · format FEI</p>
+      <h1>Passez l'oral face à l'examinateur.</h1>
+      <p class="lead">Un examinateur qui vous écoute, relance, vous coupe quand vous récitez, et ne laisse pas le silence s'installer. Le chronomètre décide, comme le jour J.</p>
+    </div>
+    <div class="timeline" aria-label="Déroulé officiel de l'épreuve">
+      <div><b>2:00</b>Tâche 1<span>Entretien dirigé</span></div>
+      <div><b>2:00 + 3:30</b>Tâche 2<span>Préparation, puis vous posez les questions</span></div>
+      <div><b>4:30</b>Tâche 3<span>Défendre un point de vue</span></div>
+    </div>
+    <form id="home-form" class="sheet">
+      <label class="field" for="nom">Nom et prénom
+        <input id="nom" name="nom" required autocomplete="name" value="BENALI Yasmine">
+      </label>
+      <label class="field" for="centre">Centre d'examen
+        <select id="centre" name="centre">
+          <option>Institut français d'Algérie, Alger</option>
+          <option>Institut français d'Algérie, Oran</option>
+          <option>Institut français d'Algérie, Constantine</option>
+          <option>Institut français d'Algérie, Annaba</option>
+          <option>Institut français d'Algérie, Tlemcen</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>Épreuve</legend>
+        <label class="opt"><input type="radio" id="m-full" name="mode" value="full" checked> Épreuve complète, 12 min (tâches 1, 2, 3)</label>
+        <label class="opt"><input type="radio" id="m-1" name="mode" value="1"> Tâche 1 seule, 2 min</label>
+        <label class="opt"><input type="radio" id="m-2" name="mode" value="2"> Tâche 2 seule, 2 min de préparation + 3 min 30</label>
+        <label class="opt"><input type="radio" id="m-3" name="mode" value="3"> Tâche 3 seule, 4 min 30</label>
+      </fieldset>
+      <fieldset>
+        <legend>Examinateur</legend>
+        <label class="opt"><input type="radio" id="b-live" name="brain" value="live" checked> IA en direct (Claude, sur votre compte : une autorisation vous sera demandée)</label>
+        <label class="opt"><input type="radio" id="b-scripted" name="brain" value="scripted"> Hors ligne (scripté, plus limité)</label>
+      </fieldset>
+      <label class="opt"><input type="checkbox" id="examMode" name="examMode" checked> Conditions réelles : rien d'écrit à l'écran pendant l'épreuve</label>
+      <p id="compat" class="notice" hidden></p>
+      <button type="submit" class="primary">Aller en salle d'attente</button>
+    </form>
+    <p class="fine">Sujets de type examen rédigés pour l'entraînement, sauf deux exemples officiels FEI signalés. Les vrais sujets du TCF sont confidentiels. Note indicative, non officielle.</p>
+  </div>
+</section>
+
+<!-- 2. SALLE D'ATTENTE -->
+<section id="screen-wait" class="screen">
+  <div class="page">
+    <div class="wait">
+      <div class="sheet convocation">
+        <p class="label">Convocation</p>
+        <h2>TCF Canada, épreuve d'expression orale</h2>
+        <dl>
+          <dt>Candidat</dt><dd id="c-nom"></dd>
+          <dt>N° candidat</dt><dd id="c-num" class="num"></dd>
+          <dt>Centre</dt><dd id="c-centre"></dd>
+          <dt>Date</dt><dd id="c-date"></dd>
+          <dt>Épreuve</dt><dd id="c-epreuve"></dd>
+        </dl>
+      </div>
+      <div class="sheet">
+        <h3>Avant d'entrer</h3>
+        <ul class="rules">
+          <li>Convocation et pièce d'identité (passeport ou CNI). Téléphone éteint.</li>
+          <li>L'épreuve est enregistrée et notée deux fois.</li>
+          <li>Seule la tâche 2 donne 2 minutes de préparation, avec brouillon.</li>
+          <li>L'examinateur gère le temps : quand c'est fini, c'est fini.</li>
+        </ul>
+        <h3>Comment parler ici</h3>
+        <ul class="rules">
+          <li>Quand c'est à vous, appuyez sur <b>Parler</b> ou sur la barre <b>Espace</b>, puis parlez normalement.</li>
+          <li>Faites une pause de deux secondes : l'examinateur reprend la parole. Un nouvel appui sur Espace termine aussi votre réponse.</li>
+          <li>La première fois, claude.ai vous demande l'accès au micro et à Claude.</li>
+        </ul>
+        <button id="btn-enter" class="primary">Entrer dans la salle</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. SALLE D'EXAMEN -->
+<section id="screen-room" class="screen">
+  <header class="room-bar">
+    <div><strong id="task-label">Tâche 1</strong> <span id="task-sub" class="sub"></span></div>
+    <div class="clock"><span class="rec"><i></i>REC</span><span id="phase"></span><span id="timer">02:00</span></div>
+  </header>
+  <div class="room">
+    <div class="stage">
+      <div class="avatar-wrap" id="avatar-wrap" data-state="idle">
+        <svg id="avatar" viewBox="0 0 400 420" role="img" aria-label="Examinateur">
+          <rect width="400" height="420" fill="#ddd6c9"/>
+          <rect x="0" y="0" width="400" height="230" fill="#e6e0d5"/>
+          <rect x="250" y="40" width="110" height="80" rx="4" fill="#c9c1b2"/>
+          <rect x="258" y="48" width="94" height="64" fill="#b4c4cd"/>
+          <rect x="40" y="52" width="70" height="92" rx="3" fill="#cfc7b8"/>
+          <rect x="48" y="62" width="54" height="8" fill="#b8ae9c"/><rect x="48" y="78" width="40" height="6" fill="#b8ae9c"/>
+          <path d="M95 420 C100 330 140 300 200 300 C260 300 300 330 305 420 Z" fill="#2f3e52"/>
+          <path d="M178 300 L200 345 L222 300 Z" fill="#f4f1ea"/>
+          <path d="M196 312 L204 312 L208 380 L200 392 L192 380 Z" fill="#7a2e2e"/>
+          <g id="head">
+            <rect x="182" y="260" width="36" height="46" rx="10" fill="#c99a7a"/>
+            <ellipse cx="200" cy="200" rx="68" ry="82" fill="#d9ab8a"/>
+            <path d="M132 190 C128 120 170 104 204 106 C246 108 274 134 268 196 C262 160 240 146 204 146 C170 146 146 158 132 190 Z" fill="#3a2b23"/>
+            <ellipse cx="133" cy="212" rx="10" ry="18" fill="#cf9f7f"/>
+            <ellipse cx="267" cy="212" rx="10" ry="18" fill="#cf9f7f"/>
+            <path d="M158 172 Q174 164 188 170" stroke="#3a2b23" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M212 170 Q226 164 242 172" stroke="#3a2b23" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="173" cy="194" rx="8" ry="7" fill="#fff"/>
+            <ellipse cx="227" cy="194" rx="8" ry="7" fill="#fff"/>
+            <circle class="pupil" cx="174" cy="195" r="4" fill="#2a211c"/>
+            <circle class="pupil" cx="228" cy="195" r="4" fill="#2a211c"/>
+            <rect id="lids" x="160" y="184" width="80" height="0" fill="#d9ab8a"/>
+            <g fill="none" stroke="#1f1f1f" stroke-width="3">
+              <rect x="153" y="180" width="40" height="30" rx="8"/><rect x="207" y="180" width="40" height="30" rx="8"/><path d="M193 192 L207 192"/>
+            </g>
+            <path d="M200 200 Q195 222 200 228 Q205 230 208 226" stroke="#b98b6c" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse id="mouth" cx="200" cy="250" rx="16" ry="2.5" fill="#7a3b34"/>
+            <path d="M182 248 Q200 254 218 248" stroke="#a8665a" stroke-width="2" fill="none"/>
+          </g>
+          <rect x="0" y="372" width="400" height="48" fill="#8a6a4a"/>
+          <rect x="0" y="368" width="400" height="8" fill="#a07c57"/>
+          <rect x="60" y="356" width="120" height="16" fill="#fafafa" transform="rotate(-3 120 364)"/>
+          <g id="pen"><rect x="150" y="330" width="6" height="40" rx="2" fill="#1d3557" transform="rotate(25 153 350)"/></g>
+          <rect x="300" y="352" width="34" height="20" rx="3" fill="#333"/>
+          <circle cx="327" cy="358" r="3" fill="#e63946"/>
+        </svg>
+        <div class="plate">Examinateur · Salle 3</div>
+        <p id="said" hidden></p>
+      </div>
+      <div class="turnrow"><span id="turn" class="turn">En attente</span><span id="mic-note"></span><span id="brain-note"></span></div>
+      <button id="btn-talk" disabled><i></i><span>Parler (Espace)</span></button>
+      <p id="interim"></p>
+      <form id="typed" class="typed" hidden>
+        <input id="typed-input" placeholder="Tapez votre réponse puis Entrée" autocomplete="off">
+        <button class="secondary">Envoyer</button>
+      </form>
+      <div class="controls">
+        <button id="btn-done" class="secondary">J'ai fini ma réponse</button>
+        <button id="btn-skip-prep" class="secondary" hidden>Terminer la préparation</button>
+        <button id="btn-stop" class="ghost">Abandonner</button>
+      </div>
+      <div id="confirm-stop" class="confirm" hidden>
+        <p>Arrêter l'épreuve maintenant ? Vous verrez la correction de ce qui a été fait.</p>
+        <div class="controls"><button id="btn-stop-yes" class="secondary">Oui, arrêter</button><button id="btn-stop-no" class="ghost">Continuer l'épreuve</button></div>
+      </div>
+    </div>
+    <aside class="side">
+      <div id="subject" class="panel" hidden></div>
+      <div id="notes-card" class="panel" hidden>
+        <p class="label">Brouillon, tâche 2</p>
+        <textarea id="notes" placeholder="Prix ? Dates ? Conditions ?"></textarea>
+      </div>
+      <div id="log-card" class="panel" hidden>
+        <p class="label">Transcription</p>
+        <div id="log"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 4. RÉSULTATS -->
+<section id="screen-results" class="screen">
+  <div class="page">
+    <p class="label">Résultat indicatif, non officiel</p>
+    <h1 id="res-title">Correction en cours</h1>
+    <div id="res-summary" class="sheet"></div>
+    <div id="res-tasks" class="page" style="padding:0"></div>
+    <details class="sheet"><summary>Transcription complète</summary><div id="res-transcript"></div></details>
+    <form id="collect" class="sheet" hidden>
+      <h3>Vous avez déjà passé le vrai TCF ? Aidez les prochains candidats.</h3>
+      <p class="muted">Racontez un moment de votre épreuve : une question de l'examinateur, une réaction, un piège, le déroulement à votre centre. Décrivez le type de situation sans recopier un sujet mot pour mot.</p>
+      <div class="row">
+        <label class="field" for="k-centre">Centre <input id="k-centre" name="centre" placeholder="Alger"></label>
+        <label class="field" for="k-date">Mois de l'examen <input id="k-date" name="date_examen" placeholder="2026-11"></label>
+        <label class="field" for="k-tache">Tâche <select id="k-tache" name="tache"><option value="">—</option><option>1</option><option>2</option><option>3</option></select></label>
+        <label class="field" for="k-type">Type <select id="k-type" name="type"><option value="relance">Relance de l'examinateur</option><option value="comportement">Comportement de l'examinateur</option><option value="deroulement">Déroulement, logistique</option><option value="theme">Type de thème</option><option value="autre">Autre</option></select></label>
+      </div>
+      <textarea id="k-moment" name="moment" required placeholder="Ex. : en tâche 3, l'examinateur m'a coupé au bout d'une minute pour demander un exemple personnel."></textarea>
+      <div class="controls"><button class="secondary">Envoyer ce moment</button><span id="collect-ok" class="muted"></span></div>
+    </form>
+    <div><button id="btn-again" class="primary">Repasser l'épreuve</button></div>
+  </div>
+</section>
+
+<script>
+/*MOMENTS*/
+/*BRAIN*/
+/*APP*/
+</script>

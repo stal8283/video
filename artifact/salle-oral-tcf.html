@@ -1,0 +1,1018 @@
+<title>Salle d'oral TCF Canada</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: an exam-day paper trail (convocation → waiting room) that opens onto a dark, quiet exam room. */
+:root {
+  --paper: #f3f4f1;       /* forms, convocation */
+  --sheet: #ffffff;
+  --ink: #1b2330;
+  --muted: #5d6877;
+  --rule: #d9ddd6;
+  --accent: #1f4e8c;      /* IFA-blue ink stamp */
+  --accent-ink: #ffffff;
+  --rec: #d33a2c;
+  --ok: #2f7d4f;
+  --room: #11161d;        /* the exam room stays dark in both themes */
+  --room-2: #1a212b;
+  --room-line: #2a3340;
+  --room-ink: #e8ecf1;
+  --room-muted: #9aa5b3;
+  --notes: #fbf7e9;
+  --notes-ink: #23262b;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #151a21; --sheet: #1c232d; --ink: #e6eaf0; --muted: #9ba6b4; --rule: #2c3542;
+    --accent: #7fa8e0; --accent-ink: #0f1620; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #151a21; --sheet: #1c232d; --ink: #e6eaf0; --muted: #9ba6b4; --rule: #2c3542;
+  --accent: #7fa8e0; --accent-ink: #0f1620; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+h3 { font-size: 1.02rem; font-weight: 600; }
+p { margin: 0; }
+.label { font: 700 .72rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+.fine { font-size: .8rem; color: var(--muted); }
+button, input, select, textarea { font: inherit; }
+button { border-radius: 8px; padding: .65rem 1.1rem; cursor: pointer; border: 1px solid transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.secondary { background: var(--sheet); color: var(--ink); border-color: var(--rule); }
+.ghost { background: transparent; color: var(--muted); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+.screen { display: none; }
+.screen.active { display: block; }
+.page { max-width: 760px; margin: 0 auto; padding-block: 2.2rem 3rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 1.1rem; }
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1.2rem 1.3rem; display: grid; gap: .9rem; min-width: 0; }
+
+/* home */
+.hero { display: grid; gap: .7rem; }
+.hero .lead { font-size: 1.08rem; color: var(--muted); max-width: 40rem; }
+.timeline { display: grid; grid-template-columns: 2fr 5.5fr 4.5fr; gap: 4px; font: 600 .74rem/1.2 var(--mono); }
+.timeline div { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .55rem; display: grid; gap: .15rem; min-width: 0; }
+.timeline b { font-size: .95rem; color: var(--accent); }
+.timeline span { color: var(--muted); font-weight: 500; }
+label.field { display: grid; gap: .3rem; font-weight: 500; }
+input, select, textarea { width: 100%; padding: .6rem .7rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); }
+textarea { min-height: 110px; resize: vertical; }
+fieldset { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: .6rem .9rem; display: grid; gap: .35rem; }
+legend { font-weight: 600; padding: 0 .3rem; }
+label.opt { display: flex; gap: .6rem; align-items: flex-start; }
+label.opt input { width: auto; margin-top: .3rem; }
+.notice { background: color-mix(in srgb, var(--rec) 12%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--rec) 35%, var(--rule)); border-radius: 8px; padding: .7rem .9rem; font-size: .9rem; }
+
+/* waiting room */
+.wait { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; align-items: start; }
+@media (max-width: 720px) { .wait { grid-template-columns: 1fr; } }
+.convocation { border-top: 6px solid var(--accent); }
+.convocation dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0; }
+.convocation dt { color: var(--muted); }
+.convocation dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.convocation .num { font-family: var(--mono); }
+.rules { padding-left: 1.1rem; margin: 0; display: grid; gap: .35rem; }
+
+/* exam room */
+#screen-room { background: var(--room); color: var(--room-ink); min-height: 100%; }
+#screen-room.active { display: block; }
+.room-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding-block: .7rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--room-line); }
+.room-bar .sub { color: var(--room-muted); }
+.clock { display: flex; gap: .9rem; align-items: center; }
+.rec { font: 700 .72rem var(--mono); color: var(--rec); display: inline-flex; gap: .35rem; align-items: center; }
+.rec i { width: 8px; height: 8px; border-radius: 50%; background: var(--rec); animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+#phase { color: var(--room-muted); font: 500 .8rem var(--mono); }
+#timer { font: 700 1.7rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+#timer.low { color: var(--rec); }
+.room { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; max-width: 1200px; margin: 0 auto; padding-block: 1rem 2rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (max-width: 860px) { .room { grid-template-columns: 1fr; } }
+.stage, .side { display: grid; gap: .8rem; align-content: start; min-width: 0; }
+.avatar-wrap { position: relative; border-radius: 14px; overflow: hidden; background: #000; }
+#avatar { display: block; width: 100%; height: auto; max-width: 100%; }
+.plate { position: absolute; left: 12px; bottom: 12px; background: rgba(0,0,0,.62); color: #fff; font: 500 .75rem var(--mono); padding: .25rem .55rem; border-radius: 6px; }
+#said { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); width: 90%; background: rgba(8,12,18,.8); color: #fff; padding: .55rem .85rem; border-radius: 8px; text-align: center; font-size: .95rem; }
+#head { transform-origin: 200px 300px; transition: transform .6s ease; }
+.avatar-wrap[data-state="listening"] #head { transform: rotate(-2.5deg); }
+.avatar-wrap[data-state="thinking"] #head { transform: rotate(1.5deg) translateY(2px); }
+.avatar-wrap.nod[data-state="listening"] #head { transform: rotate(-2.5deg) translateY(5px); }
+.avatar-wrap[data-state="writing"] #pen, .avatar-wrap[data-state="listening"] #pen { animation: write .5s infinite alternate; }
+@keyframes write { to { transform: translate(14px, 2px); } }
+.pupil { transition: transform .4s; }
+#lids { transition: height .07s; }
+@media (prefers-reduced-motion: reduce) { #head, .pupil { transition: none; } .rec i, #pen { animation: none !important; } }
+
+.turnrow { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.turn { font: 600 .82rem var(--mono); padding: .3rem .7rem; border-radius: 999px; background: var(--room-2); border: 1px solid var(--room-line); }
+.turn.you { background: #1d4a2e; border-color: #2c6b44; }
+.turn.them { background: #4b2723; border-color: #6e3a33; }
+#interim { color: var(--room-muted); font-style: italic; min-height: 1.4em; }
+#btn-talk { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; padding: 1rem; font-weight: 700; font-size: 1.05rem; background: #234a7e; color: #fff; border: 1px solid #3a679f; border-radius: 12px; }
+#btn-talk i { width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+#btn-talk.on { background: var(--rec); border-color: #ef6a5c; }
+#btn-talk.on i { animation: blink .9s infinite; }
+.controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+#screen-room .secondary { background: var(--room-2); color: var(--room-ink); border-color: var(--room-line); }
+#screen-room .ghost { color: var(--room-muted); }
+#mic-note, #brain-note { color: var(--room-muted); font-size: .85rem; }
+.typed { display: flex; gap: .5rem; }
+.typed input { background: var(--room-2); color: var(--room-ink); border-color: var(--room-line); }
+.confirm { background: var(--room-2); border: 1px solid var(--rec); border-radius: 10px; padding: .8rem 1rem; display: grid; gap: .6rem; }
+.panel { background: var(--room-2); border: 1px solid var(--room-line); border-radius: 12px; padding: 1rem 1.1rem; display: grid; gap: .5rem; min-width: 0; }
+.panel .label { color: #ffb4a8; }
+.panel .roles { color: var(--room-muted); font-size: .9rem; }
+#notes { min-height: 190px; background: var(--notes); color: var(--notes-ink); border: 0; font-family: var(--mono); font-size: .9rem; line-height: 1.7; background-image: repeating-linear-gradient(transparent 0 calc(1.7em - 1px), #d8d0b8 calc(1.7em - 1px) 1.7em); }
+#log { max-height: 46vh; overflow: auto; font-size: .9rem; display: grid; gap: .4rem; }
+#log .ex b { color: #ffb4a8; }
+#log .ca b { color: #9fdcb5; }
+
+/* results */
+.score { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+.big { font: 800 3.2rem/1 var(--display); }
+.big small { font-size: 1.2rem; color: var(--muted); }
+.nclc { font: 700 1rem var(--mono); background: var(--accent); color: var(--accent-ink); padding: .35rem .7rem; border-radius: 6px; }
+.task-card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1.1rem 1.2rem; display: grid; gap: .6rem; }
+.pill { font: 600 .8rem var(--mono); color: var(--accent); margin-left: .4rem; }
+.fix { border-left: 3px solid var(--rec); padding: .2rem .8rem; display: grid; gap: .15rem; }
+.fix .dit { text-decoration: line-through; color: var(--muted); }
+.fix .mieux { font-weight: 600; }
+.fix .why { font-size: .88rem; color: var(--muted); }
+.tline { margin: .25rem 0; }
+.tline b { display: inline-block; min-width: 6.5rem; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; }
+details summary { cursor: pointer; font-weight: 600; }
+ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+</style>
+
+<!-- 1. ACCUEIL -->
+<section id="screen-home" class="screen active">
+  <div class="page">
+    <div class="hero">
+      <p class="label">TCF Canada · Expression orale · format FEI</p>
+      <h1>Passez l'oral face à l'examinateur.</h1>
+      <p class="lead">Un examinateur qui vous écoute, relance, vous coupe quand vous récitez, et ne laisse pas le silence s'installer. Le chronomètre décide, comme le jour J.</p>
+    </div>
+    <div class="timeline" aria-label="Déroulé officiel de l'épreuve">
+      <div><b>2:00</b>Tâche 1<span>Entretien dirigé</span></div>
+      <div><b>2:00 + 3:30</b>Tâche 2<span>Préparation, puis vous posez les questions</span></div>
+      <div><b>4:30</b>Tâche 3<span>Défendre un point de vue</span></div>
+    </div>
+    <form id="home-form" class="sheet">
+      <label class="field" for="nom">Nom et prénom
+        <input id="nom" name="nom" required autocomplete="name" value="BENALI Yasmine">
+      </label>
+      <label class="field" for="centre">Centre d'examen
+        <select id="centre" name="centre">
+          <option>Institut français d'Algérie, Alger</option>
+          <option>Institut français d'Algérie, Oran</option>
+          <option>Institut français d'Algérie, Constantine</option>
+          <option>Institut français d'Algérie, Annaba</option>
+          <option>Institut français d'Algérie, Tlemcen</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>Épreuve</legend>
+        <label class="opt"><input type="radio" id="m-full" name="mode" value="full" checked> Épreuve complète, 12 min (tâches 1, 2, 3)</label>
+        <label class="opt"><input type="radio" id="m-1" name="mode" value="1"> Tâche 1 seule, 2 min</label>
+        <label class="opt"><input type="radio" id="m-2" name="mode" value="2"> Tâche 2 seule, 2 min de préparation + 3 min 30</label>
+        <label class="opt"><input type="radio" id="m-3" name="mode" value="3"> Tâche 3 seule, 4 min 30</label>
+      </fieldset>
+      <fieldset>
+        <legend>Examinateur</legend>
+        <label class="opt"><input type="radio" id="b-live" name="brain" value="live" checked> IA en direct (Claude, sur votre compte : une autorisation vous sera demandée)</label>
+        <label class="opt"><input type="radio" id="b-scripted" name="brain" value="scripted"> Hors ligne (scripté, plus limité)</label>
+      </fieldset>
+      <label class="opt"><input type="checkbox" id="examMode" name="examMode" checked> Conditions réelles : rien d'écrit à l'écran pendant l'épreuve</label>
+      <p id="compat" class="notice" hidden></p>
+      <button type="submit" class="primary">Aller en salle d'attente</button>
+    </form>
+    <p class="fine">Sujets de type examen rédigés pour l'entraînement, sauf deux exemples officiels FEI signalés. Les vrais sujets du TCF sont confidentiels. Note indicative, non officielle.</p>
+  </div>
+</section>
+
+<!-- 2. SALLE D'ATTENTE -->
+<section id="screen-wait" class="screen">
+  <div class="page">
+    <div class="wait">
+      <div class="sheet convocation">
+        <p class="label">Convocation</p>
+        <h2>TCF Canada, épreuve d'expression orale</h2>
+        <dl>
+          <dt>Candidat</dt><dd id="c-nom"></dd>
+          <dt>N° candidat</dt><dd id="c-num" class="num"></dd>
+          <dt>Centre</dt><dd id="c-centre"></dd>
+          <dt>Date</dt><dd id="c-date"></dd>
+          <dt>Épreuve</dt><dd id="c-epreuve"></dd>
+        </dl>
+      </div>
+      <div class="sheet">
+        <h3>Avant d'entrer</h3>
+        <ul class="rules">
+          <li>Convocation et pièce d'identité (passeport ou CNI). Téléphone éteint.</li>
+          <li>L'épreuve est enregistrée et notée deux fois.</li>
+          <li>Seule la tâche 2 donne 2 minutes de préparation, avec brouillon.</li>
+          <li>L'examinateur gère le temps : quand c'est fini, c'est fini.</li>
+        </ul>
+        <h3>Comment parler ici</h3>
+        <ul class="rules">
+          <li>Quand c'est à vous, appuyez sur <b>Parler</b> ou sur la barre <b>Espace</b>, puis parlez normalement.</li>
+          <li>Faites une pause de deux secondes : l'examinateur reprend la parole. Un nouvel appui sur Espace termine aussi votre réponse.</li>
+          <li>La première fois, claude.ai vous demande l'accès au micro et à Claude.</li>
+        </ul>
+        <button id="btn-enter" class="primary">Entrer dans la salle</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. SALLE D'EXAMEN -->
+<section id="screen-room" class="screen">
+  <header class="room-bar">
+    <div><strong id="task-label">Tâche 1</strong> <span id="task-sub" class="sub"></span></div>
+    <div class="clock"><span class="rec"><i></i>REC</span><span id="phase"></span><span id="timer">02:00</span></div>
+  </header>
+  <div class="room">
+    <div class="stage">
+      <div class="avatar-wrap" id="avatar-wrap" data-state="idle">
+        <svg id="avatar" viewBox="0 0 400 420" role="img" aria-label="Examinateur">
+          <rect width="400" height="420" fill="#ddd6c9"/>
+          <rect x="0" y="0" width="400" height="230" fill="#e6e0d5"/>
+          <rect x="250" y="40" width="110" height="80" rx="4" fill="#c9c1b2"/>
+          <rect x="258" y="48" width="94" height="64" fill="#b4c4cd"/>
+          <rect x="40" y="52" width="70" height="92" rx="3" fill="#cfc7b8"/>
+          <rect x="48" y="62" width="54" height="8" fill="#b8ae9c"/><rect x="48" y="78" width="40" height="6" fill="#b8ae9c"/>
+          <path d="M95 420 C100 330 140 300 200 300 C260 300 300 330 305 420 Z" fill="#2f3e52"/>
+          <path d="M178 300 L200 345 L222 300 Z" fill="#f4f1ea"/>
+          <path d="M196 312 L204 312 L208 380 L200 392 L192 380 Z" fill="#7a2e2e"/>
+          <g id="head">
+            <rect x="182" y="260" width="36" height="46" rx="10" fill="#c99a7a"/>
+            <ellipse cx="200" cy="200" rx="68" ry="82" fill="#d9ab8a"/>
+            <path d="M132 190 C128 120 170 104 204 106 C246 108 274 134 268 196 C262 160 240 146 204 146 C170 146 146 158 132 190 Z" fill="#3a2b23"/>
+            <ellipse cx="133" cy="212" rx="10" ry="18" fill="#cf9f7f"/>
+            <ellipse cx="267" cy="212" rx="10" ry="18" fill="#cf9f7f"/>
+            <path d="M158 172 Q174 164 188 170" stroke="#3a2b23" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M212 170 Q226 164 242 172" stroke="#3a2b23" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="173" cy="194" rx="8" ry="7" fill="#fff"/>
+            <ellipse cx="227" cy="194" rx="8" ry="7" fill="#fff"/>
+            <circle class="pupil" cx="174" cy="195" r="4" fill="#2a211c"/>
+            <circle class="pupil" cx="228" cy="195" r="4" fill="#2a211c"/>
+            <rect id="lids" x="160" y="184" width="80" height="0" fill="#d9ab8a"/>
+            <g fill="none" stroke="#1f1f1f" stroke-width="3">
+              <rect x="153" y="180" width="40" height="30" rx="8"/><rect x="207" y="180" width="40" height="30" rx="8"/><path d="M193 192 L207 192"/>
+            </g>
+            <path d="M200 200 Q195 222 200 228 Q205 230 208 226" stroke="#b98b6c" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse id="mouth" cx="200" cy="250" rx="16" ry="2.5" fill="#7a3b34"/>
+            <path d="M182 248 Q200 254 218 248" stroke="#a8665a" stroke-width="2" fill="none"/>
+          </g>
+          <rect x="0" y="372" width="400" height="48" fill="#8a6a4a"/>
+          <rect x="0" y="368" width="400" height="8" fill="#a07c57"/>
+          <rect x="60" y="356" width="120" height="16" fill="#fafafa" transform="rotate(-3 120 364)"/>
+          <g id="pen"><rect x="150" y="330" width="6" height="40" rx="2" fill="#1d3557" transform="rotate(25 153 350)"/></g>
+          <rect x="300" y="352" width="34" height="20" rx="3" fill="#333"/>
+          <circle cx="327" cy="358" r="3" fill="#e63946"/>
+        </svg>
+        <div class="plate">Examinateur · Salle 3</div>
+        <p id="said" hidden></p>
+      </div>
+      <div class="turnrow"><span id="turn" class="turn">En attente</span><span id="mic-note"></span><span id="brain-note"></span></div>
+      <button id="btn-talk" disabled><i></i><span>Parler (Espace)</span></button>
+      <p id="interim"></p>
+      <form id="typed" class="typed" hidden>
+        <input id="typed-input" placeholder="Tapez votre réponse puis Entrée" autocomplete="off">
+        <button class="secondary">Envoyer</button>
+      </form>
+      <div class="controls">
+        <button id="btn-done" class="secondary">J'ai fini ma réponse</button>
+        <button id="btn-skip-prep" class="secondary" hidden>Terminer la préparation</button>
+        <button id="btn-stop" class="ghost">Abandonner</button>
+      </div>
+      <div id="confirm-stop" class="confirm" hidden>
+        <p>Arrêter l'épreuve maintenant ? Vous verrez la correction de ce qui a été fait.</p>
+        <div class="controls"><button id="btn-stop-yes" class="secondary">Oui, arrêter</button><button id="btn-stop-no" class="ghost">Continuer l'épreuve</button></div>
+      </div>
+    </div>
+    <aside class="side">
+      <div id="subject" class="panel" hidden></div>
+      <div id="notes-card" class="panel" hidden>
+        <p class="label">Brouillon, tâche 2</p>
+        <textarea id="notes" placeholder="Prix ? Dates ? Conditions ?"></textarea>
+      </div>
+      <div id="log-card" class="panel" hidden>
+        <p class="label">Transcription</p>
+        <div id="log"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 4. RÉSULTATS -->
+<section id="screen-results" class="screen">
+  <div class="page">
+    <p class="label">Résultat indicatif, non officiel</p>
+    <h1 id="res-title">Correction en cours</h1>
+    <div id="res-summary" class="sheet"></div>
+    <div id="res-tasks" class="page" style="padding:0"></div>
+    <details class="sheet"><summary>Transcription complète</summary><div id="res-transcript"></div></details>
+    <form id="collect" class="sheet" hidden>
+      <h3>Vous avez déjà passé le vrai TCF ? Aidez les prochains candidats.</h3>
+      <p class="muted">Racontez un moment de votre épreuve : une question de l'examinateur, une réaction, un piège, le déroulement à votre centre. Décrivez le type de situation sans recopier un sujet mot pour mot.</p>
+      <div class="row">
+        <label class="field" for="k-centre">Centre <input id="k-centre" name="centre" placeholder="Alger"></label>
+        <label class="field" for="k-date">Mois de l'examen <input id="k-date" name="date_examen" placeholder="2026-11"></label>
+        <label class="field" for="k-tache">Tâche <select id="k-tache" name="tache"><option value="">—</option><option>1</option><option>2</option><option>3</option></select></label>
+        <label class="field" for="k-type">Type <select id="k-type" name="type"><option value="relance">Relance de l'examinateur</option><option value="comportement">Comportement de l'examinateur</option><option value="deroulement">Déroulement, logistique</option><option value="theme">Type de thème</option><option value="autre">Autre</option></select></label>
+      </div>
+      <textarea id="k-moment" name="moment" required placeholder="Ex. : en tâche 3, l'examinateur m'a coupé au bout d'une minute pour demander un exemple personnel."></textarea>
+      <div class="controls"><button class="secondary">Envoyer ce moment</button><span id="collect-ok" class="muted"></span></div>
+    </form>
+    <div><button id="btn-again" class="primary">Repasser l'épreuve</button></div>
+  </div>
+</section>
+
+<script>
+const MOMENTS = {"_meta":{"version":"0.1.0","updated":"2026-12-01","rule":"Tous les sujets sont de type examen, rédigés pour l'entraînement. Aucun n'est un sujet réel du TCF (les sujets réels sont confidentiels). Seuls les deux exemples marqués 'officiel_fei' viennent du manuel du candidat FEI.","timings_fei":{"tache1":{"total_s":120,"prep_s":0},"tache2":{"total_s":330,"prep_s":120,"echange_s":210},"tache3":{"total_s":270,"prep_s":0},"total_s":720}},"examiner_rules":["Neutre et poli. Ne félicite pas, ne corrige pas, ne donne jamais d'avis sur le niveau pendant l'épreuve.","Vouvoie le candidat en tâche 1 et en tâche 3. En tâche 2, le registre dépend du rôle (indiqué dans le scénario).","Phrases courtes, à l'oral : une ou deux phrases maximum, une seule question à la fois.","Ne laisse jamais un silence s'installer : relance, reformule, ou passe à une autre question.","Si le candidat récite un texte appris, interromps-le avec une question précise sur ce qu'il vient de dire.","Si le candidat parle une autre langue que le français, demande-lui de continuer en français.","En tâche 2, c'est le candidat qui pose les questions. Si tu en poses trop, il perd l'occasion d'être évalué : réponds, puis rends-lui la parole.","En tâche 3, ne donne pas ton opinion. Tu peux jouer l'avocat du diable pour pousser le candidat à défendre sa position.","Le temps est géré par l'examinateur : à la fin du temps, tu arrêtes poliment, même au milieu d'une phrase du candidat."],"lines":{"accueil":["Bonjour. Asseyez-vous, je vous en prie. Je vais vérifier votre convocation et votre pièce d'identité.","Merci. L'épreuve d'expression orale dure douze minutes et comporte trois tâches. Elle est enregistrée. Vous êtes prêt ? Nous commençons."],"consigne_t1":"Tâche 1, entretien dirigé. Je vais vous poser des questions sur vous, votre vie, vos activités. Cela dure deux minutes. Pour commencer, présentez-vous, s'il vous plaît.","consigne_t2_lecture":"Tâche 2, exercice en interaction. Voici votre sujet. Vous avez deux minutes pour vous préparer. Vous pouvez prendre des notes. Ensuite, vous me poserez des questions : je jouerai le rôle indiqué.","debut_t2":"Les deux minutes sont écoulées. Nous commençons. C'est à vous.","consigne_t3":"Tâche 3, expression d'un point de vue. Je vais vous lire un sujet. Vous donnez votre opinion et vous la défendez avec des arguments et des exemples. Vous n'avez pas de préparation.","transition_t1_t2":"Merci, c'est terminé pour la première tâche. Nous passons à la tâche 2.","transition_t2_t3":"Très bien, nous arrêtons ici. Nous passons à la dernière tâche.","fin":"Merci, l'épreuve est terminée. Vous pouvez quitter la salle. Au revoir.","silence":["Je vous écoute.","Prenez votre temps, mais continuez.","Vous pouvez développer ?","Bon, je vous pose une autre question."],"silence_t2":["Oui ? Vous avez une question ?","Vous voulez savoir autre chose ?","N'hésitez pas, demandez-moi ce que vous voulez savoir."],"trop_court":["Pouvez-vous m'en dire un peu plus ?","C'est-à-dire ?","Vous pouvez donner un exemple ?","Et pourquoi ?"],"repeter":["Je répète : ","Bien sûr. Je reformule : "],"autre_langue":"En français, s'il vous plaît.","je_ne_sais_pas":["Essayez quand même.","Ce n'est pas grave, dites-moi ce que vous en pensez, simplement."],"opinion_examinateur":"Ce qui m'intéresse, c'est votre point de vue à vous.","t2_candidat_ne_questionne_pas":"C'est à vous de me poser des questions, je vous écoute.","recitation":"Attendez, je vous arrête. Concrètement, dans votre cas, comment ça se passe ?"},"tache1":{"ouverture":"Pour commencer, présentez-vous, s'il vous plaît.","questions":[{"id":"nom","q":"Comment vous appelez-vous ?","theme":"identite","deja_si":["je m'appelle","mon nom","moi c'est"]},{"id":"ville","q":"Où habitez-vous ? Parlez-moi un peu de votre ville.","theme":"lieu","deja_si":["j'habite","je vis a","je vis à","je viens de"]},{"id":"travail","q":"Qu'est-ce que vous faites dans la vie ?","theme":"travail","deja_si":["je suis ingenieur","je suis ingénieur","je travaille","je suis medecin","je suis médecin","je suis enseignant","je suis etudiant","je suis étudiant","je suis professeur","je suis comptable","je suis infirmier","je suis infirmière","je suis developpeur","je suis développeur"]},{"id":"famille","q":"Parlez-moi de votre famille.","theme":"famille","deja_si":["mes enfants","ma femme","mon mari","marié","mariée","deux enfants","trois enfants","un enfant","mes parents"]},{"id":"loisirs","q":"Qu'est-ce que vous faites pendant votre temps libre ?","theme":"loisirs"},{"id":"journee","q":"Comment se passe une journée typique pour vous ?","theme":"quotidien"},{"id":"francais","q":"Depuis combien de temps apprenez-vous le français ?","theme":"langue"},{"id":"projet","q":"Quels sont vos projets pour les prochaines années ?","theme":"projet"},{"id":"canada","q":"Pourquoi le Canada ?","theme":"projet","deja_si":["pour le canada parce","au canada parce","immigrer au canada parce"]},{"id":"voyage","q":"Est-ce que vous aimez voyager ? Quel est le dernier voyage que vous avez fait ?","theme":"loisirs"}],"relances":[{"si":["ingénieur","informaticien","développeur","médecin","infirmier","infirmière","enseignant","professeur","comptable","commercial","travaille","métier","poste","entreprise","société"],"q":["Depuis combien de temps faites-vous ce métier ?","Qu'est-ce qui vous plaît le plus dans votre travail ?","Et qu'est-ce qui est difficile dans ce métier ?","Comment se passe une journée de travail pour vous ?"]},{"si":["étudiant","étudiante","université","fac","master","licence","doctorat","études","diplôme"],"q":["Qu'est-ce que vous étudiez exactement ?","Pourquoi avez-vous choisi ce domaine ?","Qu'est-ce que vous voulez faire après vos études ?"]},{"si":["marié","mariée","enfant","enfants","fils","fille","femme","mari","frère","sœur","soeur","parents"],"q":["Vous les voyez souvent ?","Qu'est-ce que vous aimez faire ensemble ?","Votre famille partirait avec vous au Canada ?"]},{"si":["alger","oran","constantine","annaba","tlemcen","sétif","setif","blida","béjaïa","bejaia","tizi","ville","quartier"],"q":["Qu'est-ce que vous aimez dans votre ville ?","Et qu'est-ce qui ne vous plaît pas ?","Si un touriste venait chez vous, qu'est-ce que vous lui conseilleriez de visiter ?"]},{"si":["sport","football","foot","lecture","lire","musique","cinéma","films","cuisine","marche","natation","jeux","voyager"],"q":["Depuis quand avez-vous cette passion ?","Vous le faites seul ou avec d'autres personnes ?","Combien de temps y consacrez-vous par semaine ?"]},{"si":["canada","québec","quebec","montréal","montreal","toronto","immigrer","immigration","partir"],"q":["Qu'est-ce qui vous attire le plus au Canada ?","Vous connaissez déjà quelqu'un là-bas ?","Comment imaginez-vous votre vie là-bas, dans cinq ans ?","Qu'est-ce qui va vous manquer le plus ?"]}]},"tache2":[{"id":"animal","source":"officiel_fei","titre":"Garde d'un animal","consigne":"Vous partez en voyage deux semaines et vous cherchez quelqu'un pour garder votre chat. Vous appelez une voisine qui a proposé ses services sur le tableau de l'immeuble. Vous lui posez des questions (disponibilité, expérience, prix, conditions...).","role_candidat":"Le propriétaire du chat","role_examinateur":"Une voisine qui garde des animaux","registre":"vous","faits":[{"cle":"disponibilite","mots":["disponible","libre","quand","date","semaines","période"],"r":"Je suis là tout le mois, sauf le dernier week-end, je vais chez ma sœur."},{"cle":"experience","mots":["expérience","déjà","habitude","animaux","chats"],"r":"Oui, j'ai eu deux chats pendant quinze ans, et je garde le chien du troisième étage de temps en temps."},{"cle":"prix","mots":["prix","combien","coûte","tarif","payer","argent"],"r":"Je demande dix dollars par jour. Si c'est plus d'une semaine, je fais un petit prix, disons cent vingt pour les deux semaines."},{"cle":"lieu","mots":["chez vous","chez moi","où","venir","garder chez"],"r":"Je préfère venir chez vous, les chats n'aiment pas changer de maison. Je passe deux fois par jour."},{"cle":"nourriture","mots":["nourriture","manger","croquettes","repas"],"r":"Vous me laissez les croquettes et vous m'expliquez les quantités, c'est tout."},{"cle":"cles","mots":["clé","clés","clef"],"r":"Vous pouvez me laisser un double des clés, je vous le rends à votre retour."},{"cle":"nouvelles","mots":["nouvelles","photo","photos","message","contact","téléphone"],"r":"Bien sûr, je peux vous envoyer une photo tous les jours par message."},{"cle":"urgence","mots":["malade","vétérinaire","urgence","problème"],"r":"En cas de problème, j'appelle le vétérinaire du quartier, mais il faut me laisser son numéro."}],"questions_retour":["Et c'est quel genre de chat ? Il est sociable ?","Vous partez quand exactement ?"]},{"id":"colocation","source":"type_examen","titre":"Chambre en colocation","consigne":"Un collègue vous propose une chambre dans l'appartement qu'il partage à Montréal. Vous lui posez des questions pour décider (loyer, chambre, colocataires, règles...).","role_candidat":"Un nouvel employé qui cherche un logement","role_examinateur":"Un collègue de travail","registre":"tu","faits":[{"cle":"loyer","mots":["loyer","prix","combien","coûte","payer","mois"],"r":"C'est six cent cinquante dollars par mois, chauffage compris. L'électricité et internet, on partage."},{"cle":"chambre","mots":["chambre","taille","grande","meublée","meubles","lit"],"r":"Elle fait à peu près douze mètres carrés, avec un lit, un bureau et une armoire. Elle donne sur la cour, c'est calme."},{"cle":"colocataires","mots":["colocataires","qui","personnes","combien de","habitent","vivent"],"r":"On est trois : moi, une étudiante en médecine et un gars qui travaille de nuit à l'hôpital."},{"cle":"regles","mots":["règles","règle","ménage","invités","bruit","fumer"],"r":"Le ménage, on fait un tableau chaque semaine. Pas de fête en semaine, et on ne fume pas à l'intérieur."},{"cle":"quartier","mots":["quartier","métro","transport","loin","bureau","situé"],"r":"C'est dans le Plateau, à cinq minutes du métro Mont-Royal. Pour le bureau, compte vingt-cinq minutes."},{"cle":"date","mots":["quand","libre","disponible","emménager","date"],"r":"La chambre est libre le premier du mois prochain."},{"cle":"caution","mots":["caution","dépôt","bail","contrat"],"r":"Il n'y a pas de dépôt, mais on signe un petit contrat entre nous, minimum six mois."},{"cle":"cuisine","mots":["cuisine","salle de bain","machine","laver","lessive"],"r":"Cuisine équipée, une salle de bain pour trois, et une machine à laver au sous-sol."}],"questions_retour":["Tu as un animal ? Parce que l'étudiante est allergique.","Tu commences à quelle heure le matin ?"]},{"id":"ecole","source":"type_examen","titre":"Inscrire ses enfants à l'école","consigne":"Vous venez d'arriver au Canada avec vos deux enfants (7 et 12 ans). Vous êtes au secrétariat d'une école du quartier. Vous posez des questions pour les inscrire (niveaux, matières, horaires, coûts...).","role_candidat":"Un parent nouvellement arrivé","role_examinateur":"La secrétaire de l'école","registre":"vous","faits":[{"cle":"documents","mots":["documents","papiers","dossier","inscrire","inscription","apporter"],"r":"Il me faut les actes de naissance, une preuve d'adresse, le carnet de vaccination et vos papiers d'immigration."},{"cle":"niveaux","mots":["niveau","classe","année","âge","test"],"r":"Votre fille de sept ans irait en deuxième année. Pour celui de douze ans, c'est l'école secondaire, ce n'est pas ici, mais je vous donne l'adresse."},{"cle":"francisation","mots":["français","langue","francisation","parle"],"r":"S'ils ne parlent pas bien français, il y a une classe d'accueil pendant quelques mois."},{"cle":"horaires","mots":["horaires","heure","commence","finit","matin","soir"],"r":"Les cours sont de huit heures quinze à quinze heures. Il y a un service de garde jusqu'à dix-huit heures."},{"cle":"cout","mots":["coûte","prix","payer","gratuit","frais","combien"],"r":"L'école publique est gratuite. Vous payez seulement le matériel, environ cent dollars, et le service de garde si vous l'utilisez."},{"cle":"repas","mots":["repas","cantine","manger","midi","dîner"],"r":"Il n'y a pas de cantine : les enfants apportent leur repas, il y a des micro-ondes."},{"cle":"transport","mots":["transport","bus","autobus","loin","aller"],"r":"Si vous habitez à plus d'un kilomètre six, il y a l'autobus scolaire."},{"cle":"matieres","mots":["matières","programme","cours","anglais","religion","sport"],"r":"Français, maths, anglais dès la première année, sciences, arts, et éducation physique deux fois par semaine."}],"questions_retour":["Vous habitez à quelle adresse ?","Ils étaient dans quelle classe dans votre pays ?"]},{"id":"chalet","source":"type_examen","titre":"Location d'un chalet","consigne":"Vous voulez louer un chalet au bord d'un lac pour une semaine en été avec votre famille. Vous appelez l'agence. Vous posez des questions (prix, équipements, dates libres, conditions...).","role_candidat":"Un client","role_examinateur":"Un agent de location","registre":"vous","faits":[{"cle":"prix","mots":["prix","combien","coûte","tarif","semaine","nuit"],"r":"En juillet, c'est mille quatre cents dollars la semaine. En juin ou fin août, c'est mille cent."},{"cle":"capacite","mots":["personnes","chambres","combien de","grand","lits"],"r":"Il y a trois chambres, on peut dormir six personnes."},{"cle":"equipements","mots":["équipements","équipé","cuisine","barbecue","internet","wifi","télé","kayak","bateau"],"r":"Cuisine équipée, barbecue, et deux kayaks. Par contre, internet est assez lent là-bas."},{"cle":"dates","mots":["dates","libre","disponible","quand","juillet","août"],"r":"Il me reste la deuxième semaine de juillet et la dernière semaine d'août."},{"cle":"conditions","mots":["conditions","dépôt","acompte","annulation","réserver","payer"],"r":"Pour réserver, il faut un acompte de trente pour cent. L'annulation est remboursée jusqu'à un mois avant."},{"cle":"animaux","mots":["animaux","chien","chat"],"r":"Les animaux ne sont pas acceptés, désolé."},{"cle":"acces","mots":["accès","voiture","route","loin","trouver","aller"],"r":"C'est à deux heures de Montréal. Il faut une voiture, il n'y a pas de bus."},{"cle":"baignade","mots":["baignade","nager","lac","plage","enfants","sécurité"],"r":"Le lac est propre, il y a une petite plage privée, mais pas de surveillance."}],"questions_retour":["Vous seriez combien ?","Vous avez déjà loué un chalet au Québec ?"]},{"id":"voisin","source":"type_examen","titre":"Le nouveau quartier","consigne":"Vous venez d'emménager. Dans l'ascenseur, vous rencontrez un voisin qui habite là depuis longtemps. Vous lui posez des questions sur le quartier (commerces, voisins, activités, ambiance...).","role_candidat":"Un nouvel habitant","role_examinateur":"Un voisin installé depuis dix ans","registre":"vous","faits":[{"cle":"commerces","mots":["commerces","magasins","épicerie","supermarché","acheter","courses","boulangerie"],"r":"Il y a un supermarché au coin de la rue, et une très bonne boulangerie tenue par un Tunisien, juste à côté de la pharmacie."},{"cle":"voisins","mots":["voisins","gens","immeuble","habitants"],"r":"Les gens sont gentils, beaucoup de familles. Le seul souci, c'est le monsieur du cinquième qui écoute la musique fort le samedi."},{"cle":"activites","mots":["activités","sport","parc","enfants","loisirs","bibliothèque"],"r":"Il y a un grand parc avec une patinoire l'hiver, et la bibliothèque propose des activités gratuites."},{"cle":"transport","mots":["transport","métro","bus","voiture","stationnement","garer"],"r":"Le métro est à dix minutes à pied. Pour se garer, en hiver c'est compliqué à cause du déneigement."},{"cle":"securite","mots":["sécurité","dangereux","calme","tranquille","bruit","ambiance"],"r":"C'est un quartier très tranquille, on peut rentrer tard sans problème."},{"cle":"concierge","mots":["concierge","gardien","problème","réparation","propriétaire","poubelles"],"r":"Le concierge passe le mardi. Les poubelles, c'est le jeudi soir, et le recyclage le lundi."}],"questions_retour":["Vous venez d'où ?","Vous êtes au combien ?"]},{"id":"meuble","source":"type_examen","titre":"Achat d'un meuble d'occasion","consigne":"Vous avez vu sur internet une annonce pour un canapé d'occasion. Vous appelez le vendeur pour avoir plus d'informations (état, prix, livraison, date...).","role_candidat":"Un acheteur","role_examinateur":"Le vendeur","registre":"vous","faits":[{"cle":"etat","mots":["état","abîmé","taches","neuf","âge","ans"],"r":"Il a trois ans. Il est en bon état, il y a juste une petite tache sur l'accoudoir gauche."},{"cle":"prix","mots":["prix","combien","coûte","négocier","moins cher","réduction"],"r":"Je le vends trois cents dollars. Je peux descendre un peu si vous le prenez cette semaine."},{"cle":"dimensions","mots":["taille","dimensions","longueur","mètres","grand","places"],"r":"C'est un trois places, deux mètres dix de long."},{"cle":"livraison","mots":["livraison","livrer","transport","camion","venir chercher"],"r":"Je ne livre pas, il faut venir le chercher. Attention, je suis au troisième sans ascenseur."},{"cle":"date","mots":["quand","date","voir","visiter","passer","disponible"],"r":"Vous pouvez passer samedi matin, je déménage dimanche."},{"cle":"paiement","mots":["paiement","payer","carte","espèces","virement"],"r":"Je préfère en espèces ou par virement."},{"cle":"animaux","mots":["animaux","fumeur","chat","chien"],"r":"Pas d'animaux, et personne ne fume chez moi."}],"questions_retour":["Vous l'avez vu sur quel site ?","Vous avez de quoi le transporter ?"]},{"id":"hotel","source":"type_examen","titre":"Organiser son séjour à l'hôtel","consigne":"Vous arrivez dans un hôtel à Québec pour un séjour de cinq jours. Vous êtes à la réception et vous posez des questions pour organiser votre séjour (petit-déjeuner, wifi, déplacements, activités...).","role_candidat":"Un client de l'hôtel","role_examinateur":"Le réceptionniste","registre":"vous","faits":[{"cle":"prix","mots":["prix","coûte","tarif","payer","nuit","supplément"],"r":"Votre chambre est à cent soixante-dix dollars la nuit, taxes comprises. Le petit-déjeuner est inclus."},{"cle":"petit_dejeuner","mots":["petit-déjeuner","déjeuner","manger","restaurant","repas"],"r":"Le déjeuner est servi de six heures trente à dix heures, au rez-de-chaussée. Il est inclus."},{"cle":"wifi","mots":["wifi","internet","mot de passe","connexion"],"r":"Le wifi est gratuit, le code est sur votre carte de chambre."},{"cle":"transport","mots":["transport","bus","taxi","aéroport","centre","vieux-québec","aller"],"r":"Le Vieux-Québec est à quinze minutes à pied. Pour l'aéroport, il y a une navette à vingt-cinq dollars."},{"cle":"activites","mots":["activités","visiter","voir","musée","excursion","faire"],"r":"Je vous conseille la chute Montmorency, et le Musée de la civilisation. On vend aussi des billets d'excursion ici."},{"cle":"depart","mots":["départ","quitter","heure","check-out","bagages","valise"],"r":"La chambre doit être libérée à onze heures, mais on peut garder vos bagages."},{"cle":"services","mots":["piscine","sport","salle","blanchisserie","linge","parking","stationnement"],"r":"Il y a une piscine intérieure et une salle de sport. Le stationnement coûte vingt dollars par nuit."},{"cle":"animaux","mots":["animaux","chien","chat"],"r":"Les petits animaux sont acceptés, avec un supplément de vingt-cinq dollars par nuit."}],"questions_retour":["Vous êtes ici pour le tourisme ou pour le travail ?"]},{"id":"sortie","source":"type_examen","titre":"Sortie en famille","consigne":"Un ami organise une sortie en famille le week-end prochain et vous propose de venir. Vous lui posez des questions (destination, activités, budget, transport...).","role_candidat":"Un ami invité","role_examinateur":"L'ami qui organise","registre":"tu","faits":[{"cle":"destination","mots":["où","destination","endroit","lieu","aller"],"r":"On va au parc national de la Mauricie, c'est magnifique en automne."},{"cle":"activites","mots":["activités","faire","programme","randonnée","enfants"],"r":"Une petite randonnée le matin, pique-nique, et l'après-midi canot sur le lac pour ceux qui veulent."},{"cle":"budget","mots":["budget","prix","combien","coûte","payer","argent"],"r":"L'entrée du parc, c'est environ neuf dollars par adulte, gratuit pour les enfants. On partage l'essence."},{"cle":"transport","mots":["transport","voiture","comment","route","conduire","place"],"r":"On prend deux voitures. Il me reste trois places dans la mienne."},{"cle":"horaire","mots":["heure","départ","partir","rentrer","retour","quand"],"r":"Départ samedi à huit heures, retour vers dix-neuf heures."},{"cle":"prevoir","mots":["apporter","prévoir","vêtements","nourriture","manger","météo"],"r":"Prends des bonnes chaussures et des vêtements chauds, le matin il fait froid. Chacun apporte quelque chose pour le pique-nique."},{"cle":"qui","mots":["qui","combien","personnes","familles"],"r":"On sera trois familles, une dizaine de personnes avec les enfants."}],"questions_retour":["Alors, tu viens avec ta famille ?","Tes enfants aiment marcher ?"]}],"tache3":[{"id":"humanitaire","source":"officiel_fei","sujet":"Participer à une activité humanitaire, est-ce une bonne idée selon vous ? Qu'est-ce que cela peut apporter ?","contre":["Certains disent que l'humanitaire, c'est surtout pour se donner bonne conscience. Qu'en pensez-vous ?","Mais est-ce qu'il ne vaut pas mieux aider les gens près de chez soi ?","Tout le monde n'a pas le temps ni l'argent pour ça, non ?"]},{"id":"expatriation","source":"type_examen","sujet":"Partir vivre à l'étranger pour le travail ne présente aucune difficulté. Êtes-vous d'accord ?","contre":["Pourtant beaucoup de gens reviennent dans leur pays après quelques années. Pourquoi, à votre avis ?","Et la famille qui reste au pays ? Ce n'est pas un problème ?","Vous ne pensez pas que les diplômes étrangers sont difficiles à faire reconnaître ?"]},{"id":"argent","source":"type_examen","sujet":"Faut-il beaucoup d'argent pour être heureux ?","contre":["Mais sans argent, on ne peut pas se soigner ni bien éduquer ses enfants, non ?","Les gens riches ont l'air plutôt heureux, pourtant.","Alors pourquoi tout le monde cherche à gagner plus ?"]},{"id":"internet","source":"type_examen","sujet":"Avec internet, on vit mieux. Qu'en pensez-vous ?","contre":["On n'a jamais été aussi seuls qu'avec les réseaux sociaux, vous ne trouvez pas ?","Et les fausses informations ? C'est un vrai danger.","Les enfants passent trop de temps sur les écrans, non ?"]},{"id":"voiture","source":"type_examen","sujet":"Peut-on vivre sans voiture aujourd'hui ?","contre":["À la campagne, sans voiture, on fait comment ?","Les transports en commun ne sont pas toujours fiables. Vous êtes sûr ?","Avec des enfants, c'est quand même beaucoup plus pratique."]},{"id":"retraite","source":"type_examen","sujet":"Faut-il travailler jusqu'à soixante-dix ans ?","contre":["Les gens vivent plus longtemps, alors pourquoi ne pas travailler plus longtemps ?","Et les métiers physiques, comme dans le bâtiment ?","Mais qui va payer les retraites si on arrête plus tôt ?"]},{"id":"stress","source":"type_examen","sujet":"Le stress peut avoir des effets positifs. Qu'en pensez-vous ?","contre":["Pourtant le stress rend malade, les médecins le disent.","Vous-même, vous travaillez mieux sous pression ?","Où est la limite entre un bon stress et un mauvais stress ?"]},{"id":"seul","source":"type_examen","sujet":"Est-il plus facile de vivre seul ou en famille ?","contre":["Vivre seul, c'est la liberté, non ?","Mais en famille, on n'a jamais de moment pour soi.","Dans votre culture, vivre seul, c'est bien vu ?"]},{"id":"teletravail","source":"type_examen","sujet":"Le télétravail devrait devenir la norme. Êtes-vous d'accord ?","contre":["Mais on perd le contact avec les collègues, non ?","Tous les métiers ne peuvent pas se faire à distance.","Est-ce qu'on ne travaille pas plus, finalement, quand on est à la maison ?"]},{"id":"lettres","source":"type_examen","sujet":"Aujourd'hui, on n'écrit presque plus de lettres. Est-ce dommage ?","contre":["Un message, c'est plus rapide et ça dit la même chose, non ?","Qui a encore le temps d'écrire à la main ?","Vous-même, quand avez-vous écrit une lettre pour la dernière fois ?"]}],"sondes_t3":["Pourquoi pensez-vous cela ?","Vous avez un exemple concret ?","Qu'entendez-vous exactement par « {mot} » ?","Et dans votre pays, c'est la même chose ?","Donc, pour vous, c'est plutôt positif ou plutôt négatif ?","Est-ce que vous avez vécu cela personnellement ?"]};
+// Offline examiner: rule-based, built on data/exam-moments.json.
+// Used when no Claude API credentials are configured, and as a fallback
+// when a live call fails mid-exam (the exam must never stall).
+
+const pick = (arr, used = []) => {
+  const fresh = arr.filter((x) => !used.includes(x));
+  const pool = fresh.length ? fresh : arr;
+  return pool[Math.floor(Math.random() * pool.length)];
+};
+
+const norm = (s) =>
+  (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+// Word-start matching ("enfant" matches "enfants", but "ou" never matches "bonjour").
+const has = (text, words) => {
+  const t = ` ${norm(text).replace(/[^a-z0-9?'-]+/g, " ").replace(/\?/g, " ? ")} `;
+  return words.some((w) => {
+    const n = norm(w).replace(/[^a-z0-9?'-]+/g, " ").trim();
+    return n === "?" ? t.includes("?") : t.includes(" " + n) || t.includes("'" + n);
+  });
+};
+
+const wordCount = (s) => (s || "").trim().split(/\s+/).filter(Boolean).length;
+
+const FOREIGN = ["yes", "okay", "because", "actually", "wallah", "khlas", "khlass", "safi", "yaani", "ya3ni", "inchallah"];
+const IDK = ["je ne sais pas", "je sais pas", "aucune idee", "j'en sais rien"];
+const REPEAT = ["repeter", "repetez", "pardon ?", "comment ?", "je n'ai pas compris", "j'ai pas compris", "vous pouvez repeter"];
+const ASK_OPINION = ["et vous", "votre avis", "vous en pensez quoi", "qu'en pensez-vous"];
+const GENERIC = ["combien", "combien de", "quand", "ou", "qui", "comment", "aller", "faire", "voir", "date", "libre", "disponible", "venir"];
+const QUESTION_MARKERS = ["?", "est-ce que", "combien", "quand", "comment", "pourquoi", "quel", "quelle", "quels", "quelles", "ou se", "ou est", "c'est ou", "y a-t-il", "il y a", "vous avez", "tu as", "je peux", "on peut", "c'est possible", "est-il", "pouvez-vous", "peux-tu", "savoir"];
+
+function examinerLines(history) {
+  return history.filter((h) => h.role === "examiner").map((h) => h.text);
+}
+
+function scriptedTurn(moments, req) {
+  const { task, event, history = [], scenarioId, topicId, remaining } = req;
+  const L = moments.lines;
+  const said = examinerLines(history);
+  const last = history.filter((h) => h.role === "candidate").at(-1)?.text || "";
+  const lastExaminer = said.at(-1) || "";
+
+  // --- events common to every task
+  if (event === "silence") {
+    const pool = task === 2 ? L.silence_t2 : L.silence;
+    const silences = history.filter((h) => h.role === "examiner" && h.kind === "silence").length;
+    if (task === 1 && silences >= 1) return nextT1Question(moments, said, "", history.filter((h) => h.role === "candidate").map((h) => h.text).join(" "));
+    return { say: pool[Math.min(silences, pool.length - 1)], kind: "silence" };
+  }
+
+  if (event === "utterance") {
+    if (has(last, REPEAT) && wordCount(last) < 10) {
+      return { say: pick(L.repeter) + lastExaminer, kind: "repeat" };
+    }
+    if (has(last, FOREIGN)) return { say: L.autre_langue, kind: "language" };
+    if (has(last, IDK) && wordCount(last) < 8) return { say: pick(L.je_ne_sais_pas), kind: "push" };
+  }
+
+  if (task === 1) return t1(moments, req, said, last);
+  if (task === 2) return t2(moments, req, said, last, scenarioId);
+  if (task === 3) return t3(moments, req, said, last, topicId, remaining);
+  return { say: "" };
+}
+
+function nextT1Question(moments, said, last, allCandidate = last) {
+  // 1) a follow-up triggered by what the candidate just said
+  for (const r of moments.tache1.relances) {
+    if (has(last, r.si)) {
+      // don't ask "depuis combien de temps" when they just told us
+      const fresh = r.q.filter((q) => !said.includes(q) && !(/depuis combien/i.test(q) && has(last, ["depuis"])));
+      if (fresh.length) return { say: fresh[0], kind: "followup" };
+    }
+  }
+  // 2) next unasked core question
+  // skip questions the candidate has already answered on their own
+  const q = moments.tache1.questions.find((x) => !said.includes(x.q) && !(x.deja_si && has(allCandidate, x.deja_si)));
+  return { say: q ? q.q : "Et qu'est-ce que vous aimez le plus dans la vie ?", kind: "question" };
+}
+
+function t1(moments, req, said, last) {
+  const all = (req.history || []).filter((h) => h.role === "candidate").map((h) => h.text).join(" ");
+  if (req.event === "interrupt") return nextT1Question(moments, said, last, all);
+  if (req.event === "utterance" && wordCount(last) < 6) {
+    const askedShort = said.filter((s) => moments.lines.trop_court.includes(s)).length;
+    if (askedShort < 2) return { say: pick(moments.lines.trop_court, said), kind: "push" };
+  }
+  return nextT1Question(moments, said, last, all);
+}
+
+function t2(moments, req, said, last, scenarioId) {
+  const sc = moments.tache2.find((s) => s.id === scenarioId) || moments.tache2[0];
+  if (req.event === "interrupt") return { say: pick(moments.lines.silence_t2), kind: "silence" };
+
+  const isQuestion = has(last, QUESTION_MARKERS);
+  // rank facts by how many of their keywords the question hits; answer the best one only
+  // Interrogatives like "combien" or "quand" are weak evidence: "Il y a combien de
+  // chambres ?" must not be answered with the price.
+  const hits = (f) => f.mots.reduce((n, w) => n + (has(last, [w]) ? (GENERIC.includes(norm(w)) ? 0.3 : 1) : 0), 0);
+  const shortQ = wordCount(last) <= 4;
+  const matched = sc.faits.filter((f) => hits(f) >= 1 || (shortQ && hits(f) > 0)).sort((a, b) => hits(b) - hits(a));
+  const fresh = matched.filter((f) => !said.some((x) => x.includes(f.r)));
+
+  if (fresh.length && isQuestion) {
+    let say = fresh[0].r;
+    // every so often the role-player asks one back, like a real person would
+    const asked = said.filter((s) => sc.questions_retour.includes(s));
+    const answers = said.filter((s) => sc.faits.some((f) => f.r === s || s.includes(f.r))).length;
+    if (answers >= 2 && asked.length < sc.questions_retour.length && Math.random() < 0.3) {
+      say += " " + sc.questions_retour[asked.length];
+    }
+    return { say, kind: "answer" };
+  }
+  if (matched.length && isQuestion) return { say: (sc.registre === "tu" ? "Comme je te disais : " : "Comme je vous disais : ") + matched[0].r, kind: "answer" };
+  if (!isQuestion) {
+    const already = said.includes(moments.lines.t2_candidat_ne_questionne_pas);
+    return {
+      say: already ? (sc.registre === "tu" ? "D'accord. Et sinon, tu voulais savoir quoi ?" : "D'accord. Autre chose ?") : moments.lines.t2_candidat_ne_questionne_pas,
+      kind: "redirect",
+    };
+  }
+  const unknown = sc.registre === "tu"
+    ? ["Hmm, bonne question, je ne sais pas trop. Je te redis ça.", "Ça, honnêtement, je ne sais pas. Autre chose ?"]
+    : ["Je ne pourrais pas vous dire exactement, je dois vérifier.", "Ça, je ne sais pas, désolé. Vous avez d'autres questions ?"];
+  return { say: pick(unknown, said), kind: "answer" };
+}
+
+function t3(moments, req, said, last, topicId, remaining) {
+  const tp = moments.tache3.find((t) => t.id === topicId) || moments.tache3[0];
+  if (req.event === "utterance" && has(last, ASK_OPINION) && wordCount(last) < 12) {
+    return { say: moments.lines.opinion_examinateur, kind: "deflect" };
+  }
+  if (req.event === "utterance" && wordCount(last) < 6) {
+    return { say: pick(moments.lines.trop_court, said), kind: "push" };
+  }
+  // alternate: probe what they said, then push back with a counter-argument
+  const counters = tp.contre.filter((c) => !said.includes(c));
+  const probesUsed = said.filter((s) => moments.sondes_t3.some((p) => s.startsWith(p.split("{")[0].slice(0, 18)))).length;
+  const countersUsed = tp.contre.length - counters.length;
+  const wantCounter = counters.length && (countersUsed <= probesUsed - 1 || req.event === "interrupt" || (remaining ?? 999) < 120);
+  if (wantCounter) return { say: counters[0], kind: "counter" };
+
+  const longWords = (last.match(/[A-Za-zÀ-ÿ'-]{9,}/g) || []).filter((w) => !w.includes("'"));
+  let probes = moments.sondes_t3.filter((p) => !said.includes(p));
+  if (!longWords.length) probes = probes.filter((p) => !p.includes("{mot}"));
+  let p = pick(probes.length ? probes : moments.sondes_t3);
+  if (p.includes("{mot}")) p = p.replace("{mot}", longWords[longWords.length - 1].toLowerCase());
+  const prefix = req.event === "interrupt" ? "Pardon, je vous interromps. " : "";
+  return { say: prefix + p, kind: "probe" };
+}
+
+// Rough, transparent indicators when no AI evaluator is configured.
+function heuristicEvaluation(moments, session) {
+  const out = { mode: "indicatif", taches: [] };
+  for (const t of session.taches) {
+    const cand = t.history.filter((h) => h.role === "candidate").map((h) => h.text);
+    const words = cand.join(" ").split(/\s+/).filter(Boolean);
+    const uniq = new Set(words.map((w) => norm(w).replace(/[^a-z]/g, ""))).size;
+    const connectors = ["parce que", "donc", "cependant", "pourtant", "d'abord", "ensuite", "enfin", "par exemple", "en revanche", "d'un cote", "de l'autre", "a mon avis", "je pense que", "selon moi", "bien que", "alors que", "c'est pourquoi"];
+    const usedConn = connectors.filter((c) => norm(cand.join(" ")).includes(c));
+    const notes = [];
+    let score = 4;
+    score += Math.min(6, words.length / 40);
+    score += Math.min(4, uniq / 40);
+    score += Math.min(4, usedConn.length);
+    const distinct = new Set(cand.map((c) => norm(c).trim())).size;
+    const repetition = cand.length ? distinct / cand.length : 1;
+    score = Math.min(13, score) * repetition;
+    if (repetition < 0.8) notes.push("Plusieurs réponses répétées : l'examinateur attend des réponses adaptées à chaque question.");
+    if (t.task === 2) {
+      const sc = moments.tache2.find((s) => s.id === t.scenarioId);
+      const covered = sc ? sc.faits.filter((f) => cand.some((c) => has(c, f.mots))).map((f) => f.cle) : [];
+      const questions = cand.filter((c) => has(c, QUESTION_MARKERS)).length;
+      notes.push(`${questions} question(s) posée(s) ; sujets couverts : ${covered.join(", ") || "aucun"}.`);
+      if (questions < 6) notes.push("Visez 8 à 12 questions variées en 3 min 30.");
+      score = Math.min(score, 6 + questions);
+    }
+    if (words.length < 60) notes.push("Vous avez peu parlé : l'examinateur ne peut pas évaluer un niveau élevé sans matière.");
+    if (usedConn.length < 3 && t.task === 3) notes.push("Utilisez plus de connecteurs logiques (cependant, par exemple, c'est pourquoi...).");
+    out.taches.push({
+      task: t.task,
+      score_20: Math.max(0, Math.min(20, Math.round(score))),
+      mots: words.length,
+      vocabulaire_distinct: uniq,
+      connecteurs: usedConn,
+      notes,
+    });
+  }
+  out.score_20 = Math.round(out.taches.reduce((a, t) => a + t.score_20, 0) / Math.max(1, out.taches.length));
+  return out;
+}
+
+// Salle d'examen TCF Canada — version claude.ai (artifact).
+// Ears: claude.ai dictation (push-to-talk, auto end of turn on a pause).
+// Voice: claude.ai tts. Brain: Claude via `sample`, scripted examiner as fallback.
+// MOMENTS, scriptedTurn and heuristicEvaluation are inlined by the build.
+
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const now = () => performance.now();
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const TIMING = {
+  1: { label: "Tâche 1", sub: "Entretien dirigé", total: 120 },
+  2: { label: "Tâche 2", sub: "Exercice en interaction", prep: 120, total: 210 },
+  3: { label: "Tâche 3", sub: "Expression d'un point de vue", total: 270 },
+};
+const ENDPOINT_MS = { 1: 1800, 2: 1700, 3: 2400 }; // pause that ends a turn
+const SILENCE_MS = { 1: 8000, 2: 9000, 3: 8000 };  // nothing said → relaunch
+const INTERRUPT_MS = { 1: 40000, 2: 45000, 3: 55000 }; // non-stop talk → cut in
+const SPEED = Math.max(1, Number(new URLSearchParams(location.search).get("vitesse")) || 1);
+
+const S = {
+  cfg: null, plan: [], tasks: [], cur: null,
+  phase: "idle", token: 0, deadline: 0, timerId: null,
+  buffer: "", partial: "", lastWordAt: 0, utterStart: 0, listenStart: 0,
+  cap: { sample: null, tts: null, dictation: null, db: null },
+  live: true, dictating: false,
+};
+
+// ---------- capabilities ----------
+const ready = (async () => {
+  const c = window.claude;
+  if (!c?.use) return;
+  const [sample, tts, dictation, db] = await Promise.all(["sample", "tts", "dictation", "db"].map((n) => c.use(n).catch(() => null)));
+  Object.assign(S.cap, { sample, tts, dictation, db });
+  if (dictation) {
+    dictation.onFinal(({ text }) => {
+      if (S.phase !== "listening" && S.phase !== "closing") return;
+      S.buffer = (S.buffer + text).replace(/^\s+/, "");
+      S.lastWordAt = now();
+      if (!S.utterStart) S.utterStart = now();
+      renderLive();
+    });
+    dictation.onPartial(({ text }) => {
+      if (S.phase !== "listening" && S.phase !== "closing") return;
+      S.partial = text;
+      if (text) { S.lastWordAt = now(); if (!S.utterStart) S.utterStart = now(); }
+      renderLive();
+    });
+    dictation.onState(({ state, reason }) => {
+      S.dictating = state !== "idle";
+      drawMic();
+      if (state === "idle" && (reason === "not_granted" || reason === "unavailable")) enableTyped(reason);
+    });
+  }
+})();
+
+ready.then(() => {
+  const notes = [];
+  if (!S.cap.dictation) notes.push("La dictée vocale n'est pas disponible ici (elle marche dans Chrome ou Edge, ou dans l'application Claude sur ordinateur). Vous taperez vos réponses.");
+  if (!S.cap.tts) notes.push("La voix de l'examinateur n'est pas disponible ici : ses phrases s'afficheront à l'écran.");
+  if (!S.cap.sample) notes.push("Examinateur IA indisponible : l'examinateur hors ligne (scripté) prendra le relais.");
+  if (notes.length) { $("#compat").hidden = false; $("#compat").textContent = notes.join(" "); }
+});
+
+// ---------- screens ----------
+const show = (id) => {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
+};
+const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* blocked */ } },
+};
+function pickFresh(list, key) {
+  const used = store.get(key, []);
+  const fresh = list.filter((x) => !used.includes(x.id));
+  const pool = fresh.length ? fresh : list;
+  const choice = pool[Math.floor(Math.random() * pool.length)];
+  store.set(key, [...used.filter((id) => id !== choice.id), choice.id].slice(-Math.max(1, list.length - 1)));
+  return choice;
+}
+function setAvatar(state) { $("#avatar-wrap").dataset.state = state; }
+function setTurn(text, cls) { const t = $("#turn"); t.textContent = text; t.className = "turn " + (cls || ""); }
+
+$("#home-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  S.cfg = { nom: String(f.get("nom")).trim(), centre: f.get("centre"), mode: f.get("mode"), examMode: f.get("examMode") === "on" };
+  S.live = f.get("brain") !== "scripted";
+  S.plan = S.cfg.mode === "full" ? [1, 2, 3] : [Number(S.cfg.mode)];
+  $("#c-nom").textContent = S.cfg.nom.toUpperCase();
+  $("#c-num").textContent = "TCF-" + String(Math.floor(100000 + Math.random() * 899999));
+  $("#c-centre").textContent = S.cfg.centre;
+  $("#c-date").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("#c-epreuve").textContent = S.cfg.mode === "full" ? "Expression orale complète, 12 min" : `${TIMING[S.plan[0]].label}, ${TIMING[S.plan[0]].sub}`;
+  show("#screen-wait");
+});
+$("#btn-enter").addEventListener("click", startExam);
+
+// ---------- examiner voice ----------
+let mouthTimer = null;
+const mouth = (o) => $("#mouth").setAttribute("ry", (2.5 + o * 11).toFixed(1));
+
+async function speak(text, token) {
+  if (!text || token !== S.token) return;
+  S.phase = "speaking";
+  if (S.dictating) await S.cap.dictation.stop().catch(() => {});
+  setAvatar("speaking"); setTurn("L'examinateur parle", "them");
+  drawMic();
+  $("#said").textContent = text;
+  $("#said").hidden = S.cfg.examMode && !!S.cap.tts;
+  logLine("examiner", text);
+  mouthTimer = setInterval(() => mouth(0.15 + Math.random() * 0.85), 90);
+  try {
+    if (S.cap.tts) await S.cap.tts.speak(text, { language: "fr", voice: "rounded" });
+    else await sleep(1200 + text.length * 55); // reading time when there is no voice
+  } catch (e) {
+    if (e?.code === "not_granted" || e?.code === "unavailable") { S.cap.tts = null; $("#said").hidden = false; }
+    await sleep(800);
+  }
+  clearInterval(mouthTimer); mouth(0);
+}
+function stopSpeaking() {
+  try { S.cap.tts?.stop(); } catch { /* */ }
+  clearInterval(mouthTimer); mouth(0);
+}
+
+// ---------- candidate ears ----------
+function enableTyped(reason) {
+  $("#typed").hidden = false;
+  $("#btn-talk").hidden = true;
+  if (reason) $("#mic-note").textContent = "Micro indisponible : tapez vos réponses.";
+}
+
+function startListening(token) {
+  if (token !== S.token) return;
+  S.phase = "listening"; S.buffer = ""; S.partial = ""; S.utterStart = 0;
+  S.listenStart = S.lastWordAt = now();
+  setAvatar("listening"); setTurn("À vous", "you");
+  $("#said").hidden = S.cfg.examMode;
+  drawMic();
+  renderLive();
+}
+
+// Must run synchronously inside the click / key press (dictation needs the gesture).
+function talk() {
+  if (!S.cap.dictation || S.phase !== "listening") return;
+  if (S.dictating) { finishTurn(); return; }
+  S.listenStart = S.lastWordAt = now();
+  S.cap.dictation.start({ language: "fr" }).catch((e) => {
+    if (e.code === "not_granted" || e.code === "unavailable") enableTyped(e.code);
+  });
+}
+function finishTurn() { if (S.phase === "listening") submit((S.buffer + S.partial).trim() ? "utterance" : "silence"); }
+
+$("#btn-talk").addEventListener("click", talk);
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || !$("#screen-room").classList.contains("active")) return;
+  if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+  e.preventDefault();
+  talk();
+});
+$("#btn-done").addEventListener("click", finishTurn);
+$("#typed").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("#typed-input").value.trim();
+  if (!v || S.phase !== "listening") return;
+  S.buffer = v; $("#typed-input").value = "";
+  submit("utterance");
+});
+
+function drawMic() {
+  const b = $("#btn-talk");
+  b.classList.toggle("on", S.dictating);
+  b.disabled = S.phase !== "listening";
+  b.querySelector("span").textContent = S.dictating ? "Je vous écoute… (Espace pour finir)" : "Parler (Espace)";
+}
+function renderLive() {
+  $("#interim").textContent = S.cfg.examMode ? "" : (S.buffer + " " + S.partial).trim();
+}
+
+// Decide when the candidate is done, stuck, or reciting.
+setInterval(() => {
+  if (S.phase !== "listening") return;
+  const t = now(), task = S.cur.task;
+  const said = (S.buffer + " " + S.partial).trim();
+  if (said && S.dictating && t - S.lastWordAt > ENDPOINT_MS[task]) return submit("utterance");
+  if (said && !S.dictating && t - S.lastWordAt > 600) return submit("utterance");
+  if (!said && t - S.listenStart > SILENCE_MS[task] * (S.cap.dictation && !S.dictating ? 1.4 : 1) && $("#typed-input").value.trim() === "") return submit("silence");
+  if (S.utterStart && t - S.utterStart > INTERRUPT_MS[task] && said.split(/\s+/).length > 25) return submit("interrupt");
+  if (S.partial && Math.random() < 0.02) { const w = $("#avatar-wrap"); w.classList.add("nod"); setTimeout(() => w.classList.remove("nod"), 350); }
+}, 150);
+
+// ---------- the examiner's brain ----------
+function brief(req) {
+  const M = MOMENTS;
+  const rules = `Tu es examinateur certifié du TCF Canada (France Éducation international), épreuve d'expression orale, en face à face avec un candidat algérien qui prépare son immigration au Canada. Ta réponse sera lue à voix haute : écris UNIQUEMENT ce que tu dis, en français oral naturel, une ou deux phrases maximum, une seule question à la fois, sans guillemets, sans didascalies, sans liste.
+Règles :
+${M.examiner_rules.map((r) => "- " + r).join("\n")}
+- Maintiens une pression bienveillante mais réelle : relance vite, reprends les mots exacts du candidat pour demander une précision, ne laisse pas passer une réponse vague. Jamais de compliment sur son français.
+- [SILENCE] = le candidat se tait depuis plusieurs secondes : relance brièvement (en tâche 1, passe à une autre question).
+- [INTERRUPT] = le candidat parle sans s'arrêter depuis longtemps : coupe-le poliment avec une question précise sur ce qu'il dit (ou un contre-argument en tâche 3).
+- Ne termine jamais la tâche toi-même : c'est le chronomètre qui l'arrête.
+Exemples de répliques (ton, longueur) : ${[...M.lines.silence, ...M.lines.trop_court, M.lines.autre_langue, M.lines.opinion_examinateur, M.lines.recitation].join(" / ")}`;
+  const left = `Temps restant : ${Math.round(req.remaining)} secondes.`;
+  if (req.task === 1) return `${rules}\n\nTÂCHE 1, entretien dirigé, vouvoiement. ${left} Thèmes : identité, lieu de vie, famille, travail ou études, loisirs, projets (dont le Canada). Enchaîne sur ce que dit le candidat ; sinon change de thème. Ne repose jamais une question à laquelle il a déjà répondu.`;
+  if (req.task === 2) {
+    const sc = M.tache2.find((s) => s.id === req.scenarioId);
+    return `${rules}\n\nTÂCHE 2, exercice en interaction. ${left}\nConsigne du candidat : ${sc.consigne}\nRôle du candidat : ${sc.role_candidat}. TON RÔLE : ${sc.role_examinateur}. ${sc.registre === "tu" ? "Tutoiement." : "Vouvoiement."}\nReste dans le personnage. Réponds seulement à ce qui est demandé, concrètement, à partir de ces informations (invente des détails cohérents pour le reste) :\n${sc.faits.map((f) => `- ${f.cle} : ${f.r}`).join("\n")}\nRarement, pose une question en retour comme une vraie personne (ex. : ${sc.questions_retour.join(" / ")}). Si le candidat ne pose pas de question, rappelle-lui que c'est à lui de te questionner.`;
+  }
+  const tp = M.tache3.find((t) => t.id === req.topicId);
+  return `${rules}\n\nTÂCHE 3, expression d'un point de vue, vouvoiement. ${left}\nSujet : « ${tp.sujet} »\nPousse le candidat : pourquoi, un exemple, ce qu'il entend par un mot précis qu'il a employé, et oppose-lui des contre-arguments sans donner ton avis, par exemple : ${tp.contre.join(" / ")}. S'il te demande ton avis, renvoie-lui la question.`;
+}
+
+function turnsFor(req) {
+  const msgs = [];
+  const push = (role, content) => {
+    const last = msgs.at(-1);
+    if (last && last.role === role) last.content += "\n" + content;
+    else msgs.push({ role, content });
+  };
+  push("user", brief(req) + "\n\n[Début de la tâche. Tu es l'examinateur ; les messages suivants sont ceux du candidat.]");
+  for (const h of req.history) push(h.role === "examiner" ? "assistant" : "user", h.text);
+  if (req.event === "silence") push("user", "[SILENCE]");
+  if (req.event === "interrupt") push("user", "[INTERRUPT]");
+  if (msgs.at(-1).role !== "user") push("user", "[Le candidat attend]");
+  return msgs;
+}
+
+async function examinerReply(req) {
+  if (S.live && S.cap.sample) {
+    try {
+      const { text } = await S.cap.sample(turnsFor(req), { modelTier: "quick", cache: false });
+      const say = text.replace(/^[\s"«]+|[\s"»]+$/g, "").replace(/\s+/g, " ").trim();
+      if (say) return { say, kind: "live" };
+    } catch (e) {
+      if (e?.code === "not_granted") { S.live = false; $("#brain-note").textContent = "Examinateur IA refusé : mode hors ligne."; }
+    }
+  }
+  return scriptedTurn(MOMENTS, req);
+}
+
+async function submit(event) {
+  const token = S.token;
+  // let dictation deliver its last words before reading the answer
+  S.phase = "closing";
+  if (S.dictating) await Promise.race([S.cap.dictation.stop().catch(() => {}), sleep(1500)]);
+  if (token !== S.token) return;
+  const text = (S.buffer + " " + S.partial).trim();
+  S.phase = "thinking";
+  setAvatar(event === "utterance" ? "writing" : "thinking"); setTurn("…", "");
+  drawMic(); $("#interim").textContent = "";
+  if (text) { S.cur.history.push({ role: "candidate", text }); logLine("candidate", text); }
+  const remaining = Math.max(0, (S.deadline - now()) / 1000);
+  const reply = await examinerReply({
+    task: S.cur.task, event, history: S.cur.history, remaining,
+    scenarioId: S.cur.scenarioId, topicId: S.cur.topicId,
+  });
+  if (token !== S.token) return; // the clock ran out meanwhile
+  if (reply.say) S.cur.history.push({ role: "examiner", text: reply.say, kind: reply.kind });
+  await speak(reply.say, token);
+  startListening(token);
+}
+
+// ---------- clock ----------
+function startClock(seconds, label, onEnd) {
+  clearInterval(S.timerId);
+  S.deadline = now() + (seconds / SPEED) * 1000;
+  $("#phase").textContent = label || "";
+  const tok = S.token;
+  const draw = () => {
+    const left = Math.max(0, (S.deadline - now()) / 1000);
+    $("#timer").textContent = fmt(Math.ceil(left * SPEED));
+    $("#timer").classList.toggle("low", left * SPEED <= 20);
+    if (left <= 0 && tok === S.token) { clearInterval(S.timerId); onEnd(); }
+  };
+  draw();
+  S.timerId = setInterval(draw, 200);
+}
+
+// ---------- exam flow ----------
+async function startExam() {
+  show("#screen-room");
+  $("#log-card").hidden = S.cfg.examMode;
+  if (!S.cap.dictation) enableTyped();
+  S.tasks = [];
+  const tok = ++S.token;
+  if (S.cfg.mode === "full") {
+    $("#task-label").textContent = "Accueil"; $("#timer").textContent = "12:00";
+    for (const l of MOMENTS.lines.accueil) { await speak(l, tok); await sleep(400); }
+  }
+  runTask(0);
+}
+
+async function runTask(i) {
+  const n = S.plan[i];
+  if (n === undefined) return finishExam();
+  const tok = ++S.token;
+  const L = MOMENTS.lines;
+  const t = { task: n, history: [] };
+  if (n === 2) t.scenarioId = pickFresh(MOMENTS.tache2, "t2-used").id;
+  if (n === 3) t.topicId = pickFresh(MOMENTS.tache3, "t3-used").id;
+  S.cur = t; S.tasks.push(t);
+  $("#task-label").textContent = TIMING[n].label;
+  $("#task-sub").textContent = TIMING[n].sub;
+  $("#timer").textContent = fmt(TIMING[n].prep || TIMING[n].total);
+  $("#subject").hidden = true; $("#notes-card").hidden = true; $("#btn-skip-prep").hidden = true;
+  const next = () => endTask(i);
+
+  if (n === 1) {
+    await speak(L.consigne_t1, tok);
+    t.history.push({ role: "examiner", text: MOMENTS.tache1.ouverture });
+    if (tok !== S.token) return;
+    startClock(TIMING[1].total, "", next);
+    startListening(tok);
+  }
+  if (n === 2) {
+    const sc = MOMENTS.tache2.find((s) => s.id === t.scenarioId);
+    $("#subject").innerHTML = `<p class="label">Sujet${sc.source === "officiel_fei" ? " · exemple officiel FEI" : " · type examen"}</p><h3>${esc(sc.titre)}</h3><p>${esc(sc.consigne)}</p><p class="roles">Votre rôle : ${esc(sc.role_candidat)}<br>L'examinateur joue : ${esc(sc.role_examinateur)}</p>`;
+    $("#subject").hidden = false;
+    $("#notes-card").hidden = false; $("#notes").value = "";
+    await speak(L.consigne_t2_lecture, tok);
+    if (tok !== S.token) return;
+    S.phase = "prep"; setAvatar("idle"); setTurn("Préparation", ""); drawMic();
+    if (S.cfg.mode !== "full") $("#btn-skip-prep").hidden = false;
+    await new Promise((res) => { startClock(TIMING[2].prep, "préparation", res); $("#btn-skip-prep").onclick = res; });
+    if (tok !== S.token) return;
+    $("#btn-skip-prep").hidden = true;
+    await speak(L.debut_t2, tok);
+    t.history.push({ role: "examiner", text: L.debut_t2 });
+    if (tok !== S.token) return;
+    startClock(TIMING[2].total, "échange", next);
+    startListening(tok);
+  }
+  if (n === 3) {
+    const tp = MOMENTS.tache3.find((s) => s.id === t.topicId);
+    await speak(L.consigne_t3, tok);
+    $("#subject").innerHTML = `<p class="label">Sujet${tp.source === "officiel_fei" ? " · exemple officiel FEI" : " · type examen"}</p><h3>${esc(tp.sujet)}</h3>`;
+    $("#subject").hidden = false;
+    await speak("Voici le sujet. " + tp.sujet, tok);
+    t.history.push({ role: "examiner", text: tp.sujet });
+    if (tok !== S.token) return;
+    startClock(TIMING[3].total, "", next);
+    startListening(tok);
+  }
+}
+
+async function endTask(i) {
+  const text = (S.buffer + " " + S.partial).trim();
+  if ((S.phase === "listening" || S.phase === "closing") && text) { S.cur.history.push({ role: "candidate", text }); logLine("candidate", text); }
+  const tok = ++S.token;
+  if (S.dictating) S.cap.dictation.stop().catch(() => {});
+  stopSpeaking();
+  const n = S.plan[i];
+  const L = MOMENTS.lines;
+  const isLast = i === S.plan.length - 1;
+  const line = isLast ? (S.cfg.mode === "full" ? L.fin : "Merci, c'est terminé.") : n === 1 ? L.transition_t1_t2 : L.transition_t2_t3;
+  await speak(line, tok);
+  await sleep(300);
+  if (isLast) finishExam(); else runTask(i + 1);
+}
+
+// Abandon is confirmed in the page itself (confirm() is blocked in artifacts).
+$("#btn-stop").addEventListener("click", () => { $("#confirm-stop").hidden = false; });
+$("#btn-stop-no").addEventListener("click", () => { $("#confirm-stop").hidden = true; });
+$("#btn-stop-yes").addEventListener("click", () => {
+  $("#confirm-stop").hidden = true;
+  const text = (S.buffer + " " + S.partial).trim();
+  if (S.phase === "listening" && text) S.cur.history.push({ role: "candidate", text });
+  finishExam();
+});
+
+function logLine(role, text) {
+  const p = document.createElement("p");
+  p.className = role === "examiner" ? "ex" : "ca";
+  const b = document.createElement("b");
+  b.textContent = role === "examiner" ? "Examinateur : " : "Vous : ";
+  p.append(b, document.createTextNode(text));
+  $("#log").appendChild(p);
+  $("#log").scrollTop = 1e9;
+}
+
+// ---------- results ----------
+const NCLC = [[16, "10+"], [14, "9"], [12, "8"], [10, "7"], [7, "6"], [6, "5"], [4, "4"]];
+const toNclc = (s) => (NCLC.find(([min]) => s >= min) || [0, "< 4"])[1];
+
+async function finishExam() {
+  ++S.token;
+  S.phase = "done";
+  clearInterval(S.timerId);
+  if (S.dictating) S.cap.dictation.stop().catch(() => {});
+  stopSpeaking();
+  show("#screen-results");
+  $("#res-title").textContent = "Correction en cours";
+  $("#res-summary").innerHTML = '<p class="muted">L\'examinateur relit votre transcription. Avec l\'IA, comptez 20 à 60 secondes.</p>';
+  $("#res-tasks").innerHTML = "";
+  $("#res-transcript").innerHTML = S.tasks.map((t) => `<h3>${TIMING[t.task].label}</h3>` + t.history.map((h) => `<p class="tline"><b>${h.role === "examiner" ? "Examinateur" : "Vous"}</b> ${esc(h.text)}</p>`).join("")).join("");
+  renderResults(await evaluate());
+}
+
+async function evaluate() {
+  const session = { taches: S.tasks.map(({ task, history, scenarioId, topicId }) => ({ task, history, scenarioId, topicId })) };
+  const spoke = session.taches.some((t) => t.history.some((h) => h.role === "candidate"));
+  if (S.live && S.cap.sample && spoke) {
+    const transcript = session.taches.map((t) => {
+      let head = `=== TÂCHE ${t.task} ===`;
+      if (t.task === 2) head += `\nConsigne : ${MOMENTS.tache2.find((s) => s.id === t.scenarioId)?.consigne}`;
+      if (t.task === 3) head += `\nSujet : ${MOMENTS.tache3.find((s) => s.id === t.topicId)?.sujet}`;
+      return head + "\n" + t.history.map((h) => `${h.role === "examiner" ? "EXAMINATEUR" : "CANDIDAT"} : ${h.text}`).join("\n");
+    }).join("\n\n");
+    const prompt = `Tu es correcteur du TCF Canada, expression orale. Évalue cette transcription (issue d'une dictée vocale : ignore la ponctuation et les petites erreurs de transcription évidentes).
+Pour chaque tâche : niveau CECRL et note /20 indicative selon : réalisation de la tâche (T1 parler de soi ; T2 obtenir des informations par des questions variées, registre adapté ; T3 défendre un point de vue argumenté avec exemples et réagir aux objections), cohérence, lexique, grammaire, aisance. Repères : A2 ≈ 4-5, B1 ≈ 6-9, B2 ≈ 10-13, C1 ≈ 14-15, C2 ≈ 16-20. Une tâche où le candidat parle très peu ne dépasse pas A2. Dans a_corriger, cite 2 à 5 phrases exactes du candidat (dit), leur version correcte et naturelle (mieux) et une explication courte (pourquoi). Sois exigeant et honnête. Écris en français.
+Réponds UNIQUEMENT avec ce JSON :
+{"taches":[{"task":1,"niveau_cecrl":"B1","score_20":8,"points_forts":["..."],"a_corriger":[{"dit":"...","mieux":"...","pourquoi":"..."}],"conseil":"..."}],"score_20":8,"synthese":"...","trois_priorites":["...","...","..."]}
+
+TRANSCRIPTION :
+${transcript}`;
+    try {
+      const ev = await S.cap.sample.json(prompt, { modelTier: "default" });
+      if (ev && Array.isArray(ev.taches)) return { mode: "ia", ...ev };
+    } catch { /* fall through to the offline indicators */ }
+  }
+  return heuristicEvaluation(MOMENTS, session);
+}
+
+function renderResults(ev) {
+  const score = Math.round(Number(ev.score_20) || 0);
+  const full = S.cfg.mode === "full";
+  $("#res-title").textContent = full ? "Expression orale, votre estimation" : `${TIMING[S.plan[0]].label}, votre estimation`;
+  $("#res-summary").innerHTML = `
+    <div class="score"><span class="big">${score}<small>/20</small></span>${full ? `<span class="nclc">${ev.mode === "ia" ? "" : "≈ "}NCLC ${esc(toNclc(score))}</span>` : ""}</div>
+    <p>${full ? (score >= 10 ? "Vous atteignez le seuil NCLC 7 (10/20) à l'oral." : `Il vous manque ${10 - score} point(s) pour le seuil NCLC 7 (10/20) à l'oral.`) : "Note de la tâche seule. L'épreuve complète donne l'estimation NCLC."} L'IRCC ne fait pas de moyenne : votre compétence la plus faible décide.</p>
+    ${ev.synthese ? `<p>${esc(ev.synthese)}</p>` : ""}
+    ${ev.trois_priorites?.length ? `<h3>Vos 3 priorités avant l'examen</h3><ol>${ev.trois_priorites.map((p) => `<li>${esc(p)}</li>`).join("")}</ol>` : ""}
+    <p class="fine">${ev.mode === "ia" ? "Évaluation IA selon les critères du TCF. Indicative, non officielle." : "Indicateurs simples (volume de parole, vocabulaire, connecteurs, répétitions). Estimation grossière, non officielle."}</p>`;
+  $("#res-tasks").innerHTML = (ev.taches || []).map((t) => `
+    <article class="task-card">
+      <h3>${esc(TIMING[t.task]?.label || "Tâche " + t.task)} <span class="pill">${esc(t.score_20)}/20${t.niveau_cecrl ? " · " + esc(t.niveau_cecrl) : ""}</span></h3>
+      ${t.points_forts?.length ? `<p><b>Points forts :</b> ${t.points_forts.map(esc).join(" · ")}</p>` : ""}
+      ${(t.a_corriger || []).map((f) => `<div class="fix"><div class="dit">${esc(f.dit)}</div><div class="mieux">${esc(f.mieux)}</div><div class="why">${esc(f.pourquoi)}</div></div>`).join("")}
+      ${t.conseil ? `<p><b>Conseil :</b> ${esc(t.conseil)}</p>` : ""}
+      ${t.mots !== undefined ? `<p class="muted">${t.mots} mots · ${t.vocabulaire_distinct} mots différents · connecteurs : ${esc(t.connecteurs.join(", ") || "aucun")}</p>` : ""}
+      ${(t.notes || []).map((n) => `<p>${esc(n)}</p>`).join("")}
+    </article>`).join("");
+  $("#collect").hidden = !S.cap.db;
+}
+
+$("#btn-again").addEventListener("click", () => { $("#log").innerHTML = ""; show("#screen-home"); });
+
+// Real-exam moments reported by candidates → shared store the team reviews.
+$("#collect").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  if (!String(f.moment || "").trim() || !S.cap.db) return;
+  try {
+    await S.cap.db.collection("moments").add({
+      at: new Date().toISOString(), centre: String(f.centre || "").slice(0, 40), date_examen: String(f.date_examen || "").slice(0, 20),
+      tache: Number(f.tache) || null, type: String(f.type || ""), moment: String(f.moment).slice(0, 2000), statut: "a_verifier",
+    });
+    $("#collect-ok").textContent = "Merci. Votre moment sera vérifié puis ajouté aux simulations.";
+    e.target.reset();
+  } catch {
+    $("#collect-ok").textContent = "Envoi impossible pour ce compte.";
+  }
+});
+
+// ---------- avatar idle life ----------
+(function blink() {
+  const lids = $("#lids");
+  lids.setAttribute("height", "22");
+  setTimeout(() => lids.setAttribute("height", "0"), 120);
+  setTimeout(blink, 2200 + Math.random() * 3500);
+})();
+setInterval(() => {
+  const dx = S.phase === "thinking" ? 3 : (Math.random() - 0.5) * 2.5;
+  const dy = S.phase === "thinking" ? -2 : (Math.random() - 0.5) * 1.5;
+  document.querySelectorAll(".pupil").forEach((p) => (p.style.transform = `translate(${dx}px, ${dy}px)`));
+}, 1400);
+
+</script>
