@@ -16,7 +16,7 @@ const TIMING = {
 // examiner cuts in after INTERRUPT_MS of uninterrupted talk.
 const ENDPOINT_MS = { 1: 1700, 2: 1600, 3: 2300 };
 const SILENCE_MS = { 1: 7000, 2: 8000, 3: 7000 };
-const INTERRUPT_MS = { 1: 40000, 2: 45000, 3: 55000 };
+const INTERRUPT_MS = { 1: 40000, 2: 45000, 3: 70000 }; // T3: let the argument build before pushing back (docs/beta-status.md §1)
 const VOICE_LEVEL = 0.06;
 
 const S = {

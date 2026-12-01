@@ -15,7 +15,7 @@ const TIMING = {
 };
 const ENDPOINT_MS = { 1: 1800, 2: 1700, 3: 2400 }; // pause that ends a turn
 const SILENCE_MS = { 1: 8000, 2: 9000, 3: 8000 };  // nothing said → relaunch
-const INTERRUPT_MS = { 1: 40000, 2: 45000, 3: 55000 }; // non-stop talk → cut in
+const INTERRUPT_MS = { 1: 40000, 2: 45000, 3: 70000 }; // non-stop talk → cut in; T3 later so the argument can build (docs/beta-status.md §1)
 const SPEED = Math.max(1, Number(new URLSearchParams(location.search).get("vitesse")) || 1);
 
 const S = {
