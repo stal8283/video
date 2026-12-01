@@ -1,0 +1,1222 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "updated": "2026-12-01",
+    "rule": "Tous les sujets sont de type examen, rédigés pour l'entraînement. Aucun n'est un sujet réel du TCF (les sujets réels sont confidentiels). Seuls les deux exemples marqués 'officiel_fei' viennent du manuel du candidat FEI.",
+    "timings_fei": {
+      "tache1": {
+        "total_s": 120,
+        "prep_s": 0
+      },
+      "tache2": {
+        "total_s": 330,
+        "prep_s": 120,
+        "echange_s": 210
+      },
+      "tache3": {
+        "total_s": 270,
+        "prep_s": 0
+      },
+      "total_s": 720
+    }
+  },
+  "examiner_rules": [
+    "Neutre et poli. Ne félicite pas, ne corrige pas, ne donne jamais d'avis sur le niveau pendant l'épreuve.",
+    "Vouvoie le candidat en tâche 1 et en tâche 3. En tâche 2, le registre dépend du rôle (indiqué dans le scénario).",
+    "Phrases courtes, à l'oral : une ou deux phrases maximum, une seule question à la fois.",
+    "Ne laisse jamais un silence s'installer : relance, reformule, ou passe à une autre question.",
+    "Si le candidat récite un texte appris, interromps-le avec une question précise sur ce qu'il vient de dire.",
+    "Si le candidat parle une autre langue que le français, demande-lui de continuer en français.",
+    "En tâche 2, c'est le candidat qui pose les questions. Si tu en poses trop, il perd l'occasion d'être évalué : réponds, puis rends-lui la parole.",
+    "En tâche 3, ne donne pas ton opinion. Tu peux jouer l'avocat du diable pour pousser le candidat à défendre sa position.",
+    "Le temps est géré par l'examinateur : à la fin du temps, tu arrêtes poliment, même au milieu d'une phrase du candidat."
+  ],
+  "lines": {
+    "accueil": [
+      "Bonjour. Asseyez-vous, je vous en prie. Je vais vérifier votre convocation et votre pièce d'identité.",
+      "Merci. L'épreuve d'expression orale dure douze minutes et comporte trois tâches. Elle est enregistrée. Vous êtes prêt ? Nous commençons."
+    ],
+    "consigne_t1": "Tâche 1, entretien dirigé. Je vais vous poser des questions sur vous, votre vie, vos activités. Cela dure deux minutes. Pour commencer, présentez-vous, s'il vous plaît.",
+    "consigne_t2_lecture": "Tâche 2, exercice en interaction. Voici votre sujet. Vous avez deux minutes pour vous préparer. Vous pouvez prendre des notes. Ensuite, vous me poserez des questions : je jouerai le rôle indiqué.",
+    "debut_t2": "Les deux minutes sont écoulées. Nous commençons. C'est à vous.",
+    "consigne_t3": "Tâche 3, expression d'un point de vue. Je vais vous lire un sujet. Vous donnez votre opinion et vous la défendez avec des arguments et des exemples. Vous n'avez pas de préparation.",
+    "transition_t1_t2": "Merci, c'est terminé pour la première tâche. Nous passons à la tâche 2.",
+    "transition_t2_t3": "Très bien, nous arrêtons ici. Nous passons à la dernière tâche.",
+    "fin": "Merci, l'épreuve est terminée. Vous pouvez quitter la salle. Au revoir.",
+    "silence": [
+      "Je vous écoute.",
+      "Prenez votre temps, mais continuez.",
+      "Vous pouvez développer ?",
+      "Bon, je vous pose une autre question."
+    ],
+    "silence_t2": [
+      "Oui ? Vous avez une question ?",
+      "Vous voulez savoir autre chose ?",
+      "N'hésitez pas, demandez-moi ce que vous voulez savoir."
+    ],
+    "trop_court": [
+      "Pouvez-vous m'en dire un peu plus ?",
+      "C'est-à-dire ?",
+      "Vous pouvez donner un exemple ?",
+      "Et pourquoi ?"
+    ],
+    "repeter": [
+      "Je répète : ",
+      "Bien sûr. Je reformule : "
+    ],
+    "autre_langue": "En français, s'il vous plaît.",
+    "je_ne_sais_pas": [
+      "Essayez quand même.",
+      "Ce n'est pas grave, dites-moi ce que vous en pensez, simplement."
+    ],
+    "opinion_examinateur": "Ce qui m'intéresse, c'est votre point de vue à vous.",
+    "t2_candidat_ne_questionne_pas": "C'est à vous de me poser des questions, je vous écoute.",
+    "recitation": "Attendez, je vous arrête. Concrètement, dans votre cas, comment ça se passe ?"
+  },
+  "tache1": {
+    "ouverture": "Pour commencer, présentez-vous, s'il vous plaît.",
+    "questions": [
+      {
+        "id": "nom",
+        "q": "Comment vous appelez-vous ?",
+        "theme": "identite",
+        "deja_si": [
+          "je m'appelle",
+          "mon nom",
+          "moi c'est"
+        ]
+      },
+      {
+        "id": "ville",
+        "q": "Où habitez-vous ? Parlez-moi un peu de votre ville.",
+        "theme": "lieu",
+        "deja_si": [
+          "j'habite",
+          "je vis a",
+          "je vis à",
+          "je viens de"
+        ]
+      },
+      {
+        "id": "travail",
+        "q": "Qu'est-ce que vous faites dans la vie ?",
+        "theme": "travail",
+        "deja_si": [
+          "je suis ingenieur",
+          "je suis ingénieur",
+          "je travaille",
+          "je suis medecin",
+          "je suis médecin",
+          "je suis enseignant",
+          "je suis etudiant",
+          "je suis étudiant",
+          "je suis professeur",
+          "je suis comptable",
+          "je suis infirmier",
+          "je suis infirmière",
+          "je suis developpeur",
+          "je suis développeur"
+        ]
+      },
+      {
+        "id": "famille",
+        "q": "Parlez-moi de votre famille.",
+        "theme": "famille",
+        "deja_si": [
+          "mes enfants",
+          "ma femme",
+          "mon mari",
+          "marié",
+          "mariée",
+          "deux enfants",
+          "trois enfants",
+          "un enfant",
+          "mes parents"
+        ]
+      },
+      {
+        "id": "loisirs",
+        "q": "Qu'est-ce que vous faites pendant votre temps libre ?",
+        "theme": "loisirs"
+      },
+      {
+        "id": "journee",
+        "q": "Comment se passe une journée typique pour vous ?",
+        "theme": "quotidien"
+      },
+      {
+        "id": "francais",
+        "q": "Depuis combien de temps apprenez-vous le français ?",
+        "theme": "langue"
+      },
+      {
+        "id": "projet",
+        "q": "Quels sont vos projets pour les prochaines années ?",
+        "theme": "projet"
+      },
+      {
+        "id": "canada",
+        "q": "Pourquoi le Canada ?",
+        "theme": "projet",
+        "deja_si": [
+          "pour le canada parce",
+          "au canada parce",
+          "immigrer au canada parce"
+        ]
+      },
+      {
+        "id": "voyage",
+        "q": "Est-ce que vous aimez voyager ? Quel est le dernier voyage que vous avez fait ?",
+        "theme": "loisirs"
+      }
+    ],
+    "relances": [
+      {
+        "si": [
+          "ingénieur",
+          "informaticien",
+          "développeur",
+          "médecin",
+          "infirmier",
+          "infirmière",
+          "enseignant",
+          "professeur",
+          "comptable",
+          "commercial",
+          "travaille",
+          "métier",
+          "poste",
+          "entreprise",
+          "société"
+        ],
+        "q": [
+          "Depuis combien de temps faites-vous ce métier ?",
+          "Qu'est-ce qui vous plaît le plus dans votre travail ?",
+          "Et qu'est-ce qui est difficile dans ce métier ?",
+          "Comment se passe une journée de travail pour vous ?"
+        ]
+      },
+      {
+        "si": [
+          "étudiant",
+          "étudiante",
+          "université",
+          "fac",
+          "master",
+          "licence",
+          "doctorat",
+          "études",
+          "diplôme"
+        ],
+        "q": [
+          "Qu'est-ce que vous étudiez exactement ?",
+          "Pourquoi avez-vous choisi ce domaine ?",
+          "Qu'est-ce que vous voulez faire après vos études ?"
+        ]
+      },
+      {
+        "si": [
+          "marié",
+          "mariée",
+          "enfant",
+          "enfants",
+          "fils",
+          "fille",
+          "femme",
+          "mari",
+          "frère",
+          "sœur",
+          "soeur",
+          "parents"
+        ],
+        "q": [
+          "Vous les voyez souvent ?",
+          "Qu'est-ce que vous aimez faire ensemble ?",
+          "Votre famille partirait avec vous au Canada ?"
+        ]
+      },
+      {
+        "si": [
+          "alger",
+          "oran",
+          "constantine",
+          "annaba",
+          "tlemcen",
+          "sétif",
+          "setif",
+          "blida",
+          "béjaïa",
+          "bejaia",
+          "tizi",
+          "ville",
+          "quartier"
+        ],
+        "q": [
+          "Qu'est-ce que vous aimez dans votre ville ?",
+          "Et qu'est-ce qui ne vous plaît pas ?",
+          "Si un touriste venait chez vous, qu'est-ce que vous lui conseilleriez de visiter ?"
+        ]
+      },
+      {
+        "si": [
+          "sport",
+          "football",
+          "foot",
+          "lecture",
+          "lire",
+          "musique",
+          "cinéma",
+          "films",
+          "cuisine",
+          "marche",
+          "natation",
+          "jeux",
+          "voyager"
+        ],
+        "q": [
+          "Depuis quand avez-vous cette passion ?",
+          "Vous le faites seul ou avec d'autres personnes ?",
+          "Combien de temps y consacrez-vous par semaine ?"
+        ]
+      },
+      {
+        "si": [
+          "canada",
+          "québec",
+          "quebec",
+          "montréal",
+          "montreal",
+          "toronto",
+          "immigrer",
+          "immigration",
+          "partir"
+        ],
+        "q": [
+          "Qu'est-ce qui vous attire le plus au Canada ?",
+          "Vous connaissez déjà quelqu'un là-bas ?",
+          "Comment imaginez-vous votre vie là-bas, dans cinq ans ?",
+          "Qu'est-ce qui va vous manquer le plus ?"
+        ]
+      }
+    ]
+  },
+  "tache2": [
+    {
+      "id": "animal",
+      "source": "officiel_fei",
+      "titre": "Garde d'un animal",
+      "consigne": "Vous partez en voyage deux semaines et vous cherchez quelqu'un pour garder votre chat. Vous appelez une voisine qui a proposé ses services sur le tableau de l'immeuble. Vous lui posez des questions (disponibilité, expérience, prix, conditions...).",
+      "role_candidat": "Le propriétaire du chat",
+      "role_examinateur": "Une voisine qui garde des animaux",
+      "registre": "vous",
+      "faits": [
+        {
+          "cle": "disponibilite",
+          "mots": [
+            "disponible",
+            "libre",
+            "quand",
+            "date",
+            "semaines",
+            "période"
+          ],
+          "r": "Je suis là tout le mois, sauf le dernier week-end, je vais chez ma sœur."
+        },
+        {
+          "cle": "experience",
+          "mots": [
+            "expérience",
+            "déjà",
+            "habitude",
+            "animaux",
+            "chats"
+          ],
+          "r": "Oui, j'ai eu deux chats pendant quinze ans, et je garde le chien du troisième étage de temps en temps."
+        },
+        {
+          "cle": "prix",
+          "mots": [
+            "prix",
+            "combien",
+            "coûte",
+            "tarif",
+            "payer",
+            "argent"
+          ],
+          "r": "Je demande dix dollars par jour. Si c'est plus d'une semaine, je fais un petit prix, disons cent vingt pour les deux semaines."
+        },
+        {
+          "cle": "lieu",
+          "mots": [
+            "chez vous",
+            "chez moi",
+            "où",
+            "venir",
+            "garder chez"
+          ],
+          "r": "Je préfère venir chez vous, les chats n'aiment pas changer de maison. Je passe deux fois par jour."
+        },
+        {
+          "cle": "nourriture",
+          "mots": [
+            "nourriture",
+            "manger",
+            "croquettes",
+            "repas"
+          ],
+          "r": "Vous me laissez les croquettes et vous m'expliquez les quantités, c'est tout."
+        },
+        {
+          "cle": "cles",
+          "mots": [
+            "clé",
+            "clés",
+            "clef"
+          ],
+          "r": "Vous pouvez me laisser un double des clés, je vous le rends à votre retour."
+        },
+        {
+          "cle": "nouvelles",
+          "mots": [
+            "nouvelles",
+            "photo",
+            "photos",
+            "message",
+            "contact",
+            "téléphone"
+          ],
+          "r": "Bien sûr, je peux vous envoyer une photo tous les jours par message."
+        },
+        {
+          "cle": "urgence",
+          "mots": [
+            "malade",
+            "vétérinaire",
+            "urgence",
+            "problème"
+          ],
+          "r": "En cas de problème, j'appelle le vétérinaire du quartier, mais il faut me laisser son numéro."
+        }
+      ],
+      "questions_retour": [
+        "Et c'est quel genre de chat ? Il est sociable ?",
+        "Vous partez quand exactement ?"
+      ]
+    },
+    {
+      "id": "colocation",
+      "source": "type_examen",
+      "titre": "Chambre en colocation",
+      "consigne": "Un collègue vous propose une chambre dans l'appartement qu'il partage à Montréal. Vous lui posez des questions pour décider (loyer, chambre, colocataires, règles...).",
+      "role_candidat": "Un nouvel employé qui cherche un logement",
+      "role_examinateur": "Un collègue de travail",
+      "registre": "tu",
+      "faits": [
+        {
+          "cle": "loyer",
+          "mots": [
+            "loyer",
+            "prix",
+            "combien",
+            "coûte",
+            "payer",
+            "mois"
+          ],
+          "r": "C'est six cent cinquante dollars par mois, chauffage compris. L'électricité et internet, on partage."
+        },
+        {
+          "cle": "chambre",
+          "mots": [
+            "chambre",
+            "taille",
+            "grande",
+            "meublée",
+            "meubles",
+            "lit"
+          ],
+          "r": "Elle fait à peu près douze mètres carrés, avec un lit, un bureau et une armoire. Elle donne sur la cour, c'est calme."
+        },
+        {
+          "cle": "colocataires",
+          "mots": [
+            "colocataires",
+            "qui",
+            "personnes",
+            "combien de",
+            "habitent",
+            "vivent"
+          ],
+          "r": "On est trois : moi, une étudiante en médecine et un gars qui travaille de nuit à l'hôpital."
+        },
+        {
+          "cle": "regles",
+          "mots": [
+            "règles",
+            "règle",
+            "ménage",
+            "invités",
+            "bruit",
+            "fumer"
+          ],
+          "r": "Le ménage, on fait un tableau chaque semaine. Pas de fête en semaine, et on ne fume pas à l'intérieur."
+        },
+        {
+          "cle": "quartier",
+          "mots": [
+            "quartier",
+            "métro",
+            "transport",
+            "loin",
+            "bureau",
+            "situé"
+          ],
+          "r": "C'est dans le Plateau, à cinq minutes du métro Mont-Royal. Pour le bureau, compte vingt-cinq minutes."
+        },
+        {
+          "cle": "date",
+          "mots": [
+            "quand",
+            "libre",
+            "disponible",
+            "emménager",
+            "date"
+          ],
+          "r": "La chambre est libre le premier du mois prochain."
+        },
+        {
+          "cle": "caution",
+          "mots": [
+            "caution",
+            "dépôt",
+            "bail",
+            "contrat"
+          ],
+          "r": "Il n'y a pas de dépôt, mais on signe un petit contrat entre nous, minimum six mois."
+        },
+        {
+          "cle": "cuisine",
+          "mots": [
+            "cuisine",
+            "salle de bain",
+            "machine",
+            "laver",
+            "lessive"
+          ],
+          "r": "Cuisine équipée, une salle de bain pour trois, et une machine à laver au sous-sol."
+        }
+      ],
+      "questions_retour": [
+        "Tu as un animal ? Parce que l'étudiante est allergique.",
+        "Tu commences à quelle heure le matin ?"
+      ]
+    },
+    {
+      "id": "ecole",
+      "source": "type_examen",
+      "titre": "Inscrire ses enfants à l'école",
+      "consigne": "Vous venez d'arriver au Canada avec vos deux enfants (7 et 12 ans). Vous êtes au secrétariat d'une école du quartier. Vous posez des questions pour les inscrire (niveaux, matières, horaires, coûts...).",
+      "role_candidat": "Un parent nouvellement arrivé",
+      "role_examinateur": "La secrétaire de l'école",
+      "registre": "vous",
+      "faits": [
+        {
+          "cle": "documents",
+          "mots": [
+            "documents",
+            "papiers",
+            "dossier",
+            "inscrire",
+            "inscription",
+            "apporter"
+          ],
+          "r": "Il me faut les actes de naissance, une preuve d'adresse, le carnet de vaccination et vos papiers d'immigration."
+        },
+        {
+          "cle": "niveaux",
+          "mots": [
+            "niveau",
+            "classe",
+            "année",
+            "âge",
+            "test"
+          ],
+          "r": "Votre fille de sept ans irait en deuxième année. Pour celui de douze ans, c'est l'école secondaire, ce n'est pas ici, mais je vous donne l'adresse."
+        },
+        {
+          "cle": "francisation",
+          "mots": [
+            "français",
+            "langue",
+            "francisation",
+            "parle"
+          ],
+          "r": "S'ils ne parlent pas bien français, il y a une classe d'accueil pendant quelques mois."
+        },
+        {
+          "cle": "horaires",
+          "mots": [
+            "horaires",
+            "heure",
+            "commence",
+            "finit",
+            "matin",
+            "soir"
+          ],
+          "r": "Les cours sont de huit heures quinze à quinze heures. Il y a un service de garde jusqu'à dix-huit heures."
+        },
+        {
+          "cle": "cout",
+          "mots": [
+            "coûte",
+            "prix",
+            "payer",
+            "gratuit",
+            "frais",
+            "combien"
+          ],
+          "r": "L'école publique est gratuite. Vous payez seulement le matériel, environ cent dollars, et le service de garde si vous l'utilisez."
+        },
+        {
+          "cle": "repas",
+          "mots": [
+            "repas",
+            "cantine",
+            "manger",
+            "midi",
+            "dîner"
+          ],
+          "r": "Il n'y a pas de cantine : les enfants apportent leur repas, il y a des micro-ondes."
+        },
+        {
+          "cle": "transport",
+          "mots": [
+            "transport",
+            "bus",
+            "autobus",
+            "loin",
+            "aller"
+          ],
+          "r": "Si vous habitez à plus d'un kilomètre six, il y a l'autobus scolaire."
+        },
+        {
+          "cle": "matieres",
+          "mots": [
+            "matières",
+            "programme",
+            "cours",
+            "anglais",
+            "religion",
+            "sport"
+          ],
+          "r": "Français, maths, anglais dès la première année, sciences, arts, et éducation physique deux fois par semaine."
+        }
+      ],
+      "questions_retour": [
+        "Vous habitez à quelle adresse ?",
+        "Ils étaient dans quelle classe dans votre pays ?"
+      ]
+    },
+    {
+      "id": "chalet",
+      "source": "type_examen",
+      "titre": "Location d'un chalet",
+      "consigne": "Vous voulez louer un chalet au bord d'un lac pour une semaine en été avec votre famille. Vous appelez l'agence. Vous posez des questions (prix, équipements, dates libres, conditions...).",
+      "role_candidat": "Un client",
+      "role_examinateur": "Un agent de location",
+      "registre": "vous",
+      "faits": [
+        {
+          "cle": "prix",
+          "mots": [
+            "prix",
+            "combien",
+            "coûte",
+            "tarif",
+            "semaine",
+            "nuit"
+          ],
+          "r": "En juillet, c'est mille quatre cents dollars la semaine. En juin ou fin août, c'est mille cent."
+        },
+        {
+          "cle": "capacite",
+          "mots": [
+            "personnes",
+            "chambres",
+            "combien de",
+            "grand",
+            "lits"
+          ],
+          "r": "Il y a trois chambres, on peut dormir six personnes."
+        },
+        {
+          "cle": "equipements",
+          "mots": [
+            "équipements",
+            "équipé",
+            "cuisine",
+            "barbecue",
+            "internet",
+            "wifi",
+            "télé",
+            "kayak",
+            "bateau"
+          ],
+          "r": "Cuisine équipée, barbecue, et deux kayaks. Par contre, internet est assez lent là-bas."
+        },
+        {
+          "cle": "dates",
+          "mots": [
+            "dates",
+            "libre",
+            "disponible",
+            "quand",
+            "juillet",
+            "août"
+          ],
+          "r": "Il me reste la deuxième semaine de juillet et la dernière semaine d'août."
+        },
+        {
+          "cle": "conditions",
+          "mots": [
+            "conditions",
+            "dépôt",
+            "acompte",
+            "annulation",
+            "réserver",
+            "payer"
+          ],
+          "r": "Pour réserver, il faut un acompte de trente pour cent. L'annulation est remboursée jusqu'à un mois avant."
+        },
+        {
+          "cle": "animaux",
+          "mots": [
+            "animaux",
+            "chien",
+            "chat"
+          ],
+          "r": "Les animaux ne sont pas acceptés, désolé."
+        },
+        {
+          "cle": "acces",
+          "mots": [
+            "accès",
+            "voiture",
+            "route",
+            "loin",
+            "trouver",
+            "aller"
+          ],
+          "r": "C'est à deux heures de Montréal. Il faut une voiture, il n'y a pas de bus."
+        },
+        {
+          "cle": "baignade",
+          "mots": [
+            "baignade",
+            "nager",
+            "lac",
+            "plage",
+            "enfants",
+            "sécurité"
+          ],
+          "r": "Le lac est propre, il y a une petite plage privée, mais pas de surveillance."
+        }
+      ],
+      "questions_retour": [
+        "Vous seriez combien ?",
+        "Vous avez déjà loué un chalet au Québec ?"
+      ]
+    },
+    {
+      "id": "voisin",
+      "source": "type_examen",
+      "titre": "Le nouveau quartier",
+      "consigne": "Vous venez d'emménager. Dans l'ascenseur, vous rencontrez un voisin qui habite là depuis longtemps. Vous lui posez des questions sur le quartier (commerces, voisins, activités, ambiance...).",
+      "role_candidat": "Un nouvel habitant",
+      "role_examinateur": "Un voisin installé depuis dix ans",
+      "registre": "vous",
+      "faits": [
+        {
+          "cle": "commerces",
+          "mots": [
+            "commerces",
+            "magasins",
+            "épicerie",
+            "supermarché",
+            "acheter",
+            "courses",
+            "boulangerie"
+          ],
+          "r": "Il y a un supermarché au coin de la rue, et une très bonne boulangerie tenue par un Tunisien, juste à côté de la pharmacie."
+        },
+        {
+          "cle": "voisins",
+          "mots": [
+            "voisins",
+            "gens",
+            "immeuble",
+            "habitants"
+          ],
+          "r": "Les gens sont gentils, beaucoup de familles. Le seul souci, c'est le monsieur du cinquième qui écoute la musique fort le samedi."
+        },
+        {
+          "cle": "activites",
+          "mots": [
+            "activités",
+            "sport",
+            "parc",
+            "enfants",
+            "loisirs",
+            "bibliothèque"
+          ],
+          "r": "Il y a un grand parc avec une patinoire l'hiver, et la bibliothèque propose des activités gratuites."
+        },
+        {
+          "cle": "transport",
+          "mots": [
+            "transport",
+            "métro",
+            "bus",
+            "voiture",
+            "stationnement",
+            "garer"
+          ],
+          "r": "Le métro est à dix minutes à pied. Pour se garer, en hiver c'est compliqué à cause du déneigement."
+        },
+        {
+          "cle": "securite",
+          "mots": [
+            "sécurité",
+            "dangereux",
+            "calme",
+            "tranquille",
+            "bruit",
+            "ambiance"
+          ],
+          "r": "C'est un quartier très tranquille, on peut rentrer tard sans problème."
+        },
+        {
+          "cle": "concierge",
+          "mots": [
+            "concierge",
+            "gardien",
+            "problème",
+            "réparation",
+            "propriétaire",
+            "poubelles"
+          ],
+          "r": "Le concierge passe le mardi. Les poubelles, c'est le jeudi soir, et le recyclage le lundi."
+        }
+      ],
+      "questions_retour": [
+        "Vous venez d'où ?",
+        "Vous êtes au combien ?"
+      ]
+    },
+    {
+      "id": "meuble",
+      "source": "type_examen",
+      "titre": "Achat d'un meuble d'occasion",
+      "consigne": "Vous avez vu sur internet une annonce pour un canapé d'occasion. Vous appelez le vendeur pour avoir plus d'informations (état, prix, livraison, date...).",
+      "role_candidat": "Un acheteur",
+      "role_examinateur": "Le vendeur",
+      "registre": "vous",
+      "faits": [
+        {
+          "cle": "etat",
+          "mots": [
+            "état",
+            "abîmé",
+            "taches",
+            "neuf",
+            "âge",
+            "ans"
+          ],
+          "r": "Il a trois ans. Il est en bon état, il y a juste une petite tache sur l'accoudoir gauche."
+        },
+        {
+          "cle": "prix",
+          "mots": [
+            "prix",
+            "combien",
+            "coûte",
+            "négocier",
+            "moins cher",
+            "réduction"
+          ],
+          "r": "Je le vends trois cents dollars. Je peux descendre un peu si vous le prenez cette semaine."
+        },
+        {
+          "cle": "dimensions",
+          "mots": [
+            "taille",
+            "dimensions",
+            "longueur",
+            "mètres",
+            "grand",
+            "places"
+          ],
+          "r": "C'est un trois places, deux mètres dix de long."
+        },
+        {
+          "cle": "livraison",
+          "mots": [
+            "livraison",
+            "livrer",
+            "transport",
+            "camion",
+            "venir chercher"
+          ],
+          "r": "Je ne livre pas, il faut venir le chercher. Attention, je suis au troisième sans ascenseur."
+        },
+        {
+          "cle": "date",
+          "mots": [
+            "quand",
+            "date",
+            "voir",
+            "visiter",
+            "passer",
+            "disponible"
+          ],
+          "r": "Vous pouvez passer samedi matin, je déménage dimanche."
+        },
+        {
+          "cle": "paiement",
+          "mots": [
+            "paiement",
+            "payer",
+            "carte",
+            "espèces",
+            "virement"
+          ],
+          "r": "Je préfère en espèces ou par virement."
+        },
+        {
+          "cle": "animaux",
+          "mots": [
+            "animaux",
+            "fumeur",
+            "chat",
+            "chien"
+          ],
+          "r": "Pas d'animaux, et personne ne fume chez moi."
+        }
+      ],
+      "questions_retour": [
+        "Vous l'avez vu sur quel site ?",
+        "Vous avez de quoi le transporter ?"
+      ]
+    },
+    {
+      "id": "hotel",
+      "source": "type_examen",
+      "titre": "Organiser son séjour à l'hôtel",
+      "consigne": "Vous arrivez dans un hôtel à Québec pour un séjour de cinq jours. Vous êtes à la réception et vous posez des questions pour organiser votre séjour (petit-déjeuner, wifi, déplacements, activités...).",
+      "role_candidat": "Un client de l'hôtel",
+      "role_examinateur": "Le réceptionniste",
+      "registre": "vous",
+      "faits": [
+        {
+          "cle": "prix",
+          "mots": [
+            "prix",
+            "coûte",
+            "tarif",
+            "payer",
+            "nuit",
+            "supplément"
+          ],
+          "r": "Votre chambre est à cent soixante-dix dollars la nuit, taxes comprises. Le petit-déjeuner est inclus."
+        },
+        {
+          "cle": "petit_dejeuner",
+          "mots": [
+            "petit-déjeuner",
+            "déjeuner",
+            "manger",
+            "restaurant",
+            "repas"
+          ],
+          "r": "Le déjeuner est servi de six heures trente à dix heures, au rez-de-chaussée. Il est inclus."
+        },
+        {
+          "cle": "wifi",
+          "mots": [
+            "wifi",
+            "internet",
+            "mot de passe",
+            "connexion"
+          ],
+          "r": "Le wifi est gratuit, le code est sur votre carte de chambre."
+        },
+        {
+          "cle": "transport",
+          "mots": [
+            "transport",
+            "bus",
+            "taxi",
+            "aéroport",
+            "centre",
+            "vieux-québec",
+            "aller"
+          ],
+          "r": "Le Vieux-Québec est à quinze minutes à pied. Pour l'aéroport, il y a une navette à vingt-cinq dollars."
+        },
+        {
+          "cle": "activites",
+          "mots": [
+            "activités",
+            "visiter",
+            "voir",
+            "musée",
+            "excursion",
+            "faire"
+          ],
+          "r": "Je vous conseille la chute Montmorency, et le Musée de la civilisation. On vend aussi des billets d'excursion ici."
+        },
+        {
+          "cle": "depart",
+          "mots": [
+            "départ",
+            "quitter",
+            "heure",
+            "check-out",
+            "bagages",
+            "valise"
+          ],
+          "r": "La chambre doit être libérée à onze heures, mais on peut garder vos bagages."
+        },
+        {
+          "cle": "services",
+          "mots": [
+            "piscine",
+            "sport",
+            "salle",
+            "blanchisserie",
+            "linge",
+            "parking",
+            "stationnement"
+          ],
+          "r": "Il y a une piscine intérieure et une salle de sport. Le stationnement coûte vingt dollars par nuit."
+        },
+        {
+          "cle": "animaux",
+          "mots": [
+            "animaux",
+            "chien",
+            "chat"
+          ],
+          "r": "Les petits animaux sont acceptés, avec un supplément de vingt-cinq dollars par nuit."
+        }
+      ],
+      "questions_retour": [
+        "Vous êtes ici pour le tourisme ou pour le travail ?"
+      ]
+    },
+    {
+      "id": "sortie",
+      "source": "type_examen",
+      "titre": "Sortie en famille",
+      "consigne": "Un ami organise une sortie en famille le week-end prochain et vous propose de venir. Vous lui posez des questions (destination, activités, budget, transport...).",
+      "role_candidat": "Un ami invité",
+      "role_examinateur": "L'ami qui organise",
+      "registre": "tu",
+      "faits": [
+        {
+          "cle": "destination",
+          "mots": [
+            "où",
+            "destination",
+            "endroit",
+            "lieu",
+            "aller"
+          ],
+          "r": "On va au parc national de la Mauricie, c'est magnifique en automne."
+        },
+        {
+          "cle": "activites",
+          "mots": [
+            "activités",
+            "faire",
+            "programme",
+            "randonnée",
+            "enfants"
+          ],
+          "r": "Une petite randonnée le matin, pique-nique, et l'après-midi canot sur le lac pour ceux qui veulent."
+        },
+        {
+          "cle": "budget",
+          "mots": [
+            "budget",
+            "prix",
+            "combien",
+            "coûte",
+            "payer",
+            "argent"
+          ],
+          "r": "L'entrée du parc, c'est environ neuf dollars par adulte, gratuit pour les enfants. On partage l'essence."
+        },
+        {
+          "cle": "transport",
+          "mots": [
+            "transport",
+            "voiture",
+            "comment",
+            "route",
+            "conduire",
+            "place"
+          ],
+          "r": "On prend deux voitures. Il me reste trois places dans la mienne."
+        },
+        {
+          "cle": "horaire",
+          "mots": [
+            "heure",
+            "départ",
+            "partir",
+            "rentrer",
+            "retour",
+            "quand"
+          ],
+          "r": "Départ samedi à huit heures, retour vers dix-neuf heures."
+        },
+        {
+          "cle": "prevoir",
+          "mots": [
+            "apporter",
+            "prévoir",
+            "vêtements",
+            "nourriture",
+            "manger",
+            "météo"
+          ],
+          "r": "Prends des bonnes chaussures et des vêtements chauds, le matin il fait froid. Chacun apporte quelque chose pour le pique-nique."
+        },
+        {
+          "cle": "qui",
+          "mots": [
+            "qui",
+            "combien",
+            "personnes",
+            "familles"
+          ],
+          "r": "On sera trois familles, une dizaine de personnes avec les enfants."
+        }
+      ],
+      "questions_retour": [
+        "Alors, tu viens avec ta famille ?",
+        "Tes enfants aiment marcher ?"
+      ]
+    }
+  ],
+  "tache3": [
+    {
+      "id": "humanitaire",
+      "source": "officiel_fei",
+      "sujet": "Participer à une activité humanitaire, est-ce une bonne idée selon vous ? Qu'est-ce que cela peut apporter ?",
+      "contre": [
+        "Certains disent que l'humanitaire, c'est surtout pour se donner bonne conscience. Qu'en pensez-vous ?",
+        "Mais est-ce qu'il ne vaut pas mieux aider les gens près de chez soi ?",
+        "Tout le monde n'a pas le temps ni l'argent pour ça, non ?"
+      ]
+    },
+    {
+      "id": "expatriation",
+      "source": "type_examen",
+      "sujet": "Partir vivre à l'étranger pour le travail ne présente aucune difficulté. Êtes-vous d'accord ?",
+      "contre": [
+        "Pourtant beaucoup de gens reviennent dans leur pays après quelques années. Pourquoi, à votre avis ?",
+        "Et la famille qui reste au pays ? Ce n'est pas un problème ?",
+        "Vous ne pensez pas que les diplômes étrangers sont difficiles à faire reconnaître ?"
+      ]
+    },
+    {
+      "id": "argent",
+      "source": "type_examen",
+      "sujet": "Faut-il beaucoup d'argent pour être heureux ?",
+      "contre": [
+        "Mais sans argent, on ne peut pas se soigner ni bien éduquer ses enfants, non ?",
+        "Les gens riches ont l'air plutôt heureux, pourtant.",
+        "Alors pourquoi tout le monde cherche à gagner plus ?"
+      ]
+    },
+    {
+      "id": "internet",
+      "source": "type_examen",
+      "sujet": "Avec internet, on vit mieux. Qu'en pensez-vous ?",
+      "contre": [
+        "On n'a jamais été aussi seuls qu'avec les réseaux sociaux, vous ne trouvez pas ?",
+        "Et les fausses informations ? C'est un vrai danger.",
+        "Les enfants passent trop de temps sur les écrans, non ?"
+      ]
+    },
+    {
+      "id": "voiture",
+      "source": "type_examen",
+      "sujet": "Peut-on vivre sans voiture aujourd'hui ?",
+      "contre": [
+        "À la campagne, sans voiture, on fait comment ?",
+        "Les transports en commun ne sont pas toujours fiables. Vous êtes sûr ?",
+        "Avec des enfants, c'est quand même beaucoup plus pratique."
+      ]
+    },
+    {
+      "id": "retraite",
+      "source": "type_examen",
+      "sujet": "Faut-il travailler jusqu'à soixante-dix ans ?",
+      "contre": [
+        "Les gens vivent plus longtemps, alors pourquoi ne pas travailler plus longtemps ?",
+        "Et les métiers physiques, comme dans le bâtiment ?",
+        "Mais qui va payer les retraites si on arrête plus tôt ?"
+      ]
+    },
+    {
+      "id": "stress",
+      "source": "type_examen",
+      "sujet": "Le stress peut avoir des effets positifs. Qu'en pensez-vous ?",
+      "contre": [
+        "Pourtant le stress rend malade, les médecins le disent.",
+        "Vous-même, vous travaillez mieux sous pression ?",
+        "Où est la limite entre un bon stress et un mauvais stress ?"
+      ]
+    },
+    {
+      "id": "seul",
+      "source": "type_examen",
+      "sujet": "Est-il plus facile de vivre seul ou en famille ?",
+      "contre": [
+        "Vivre seul, c'est la liberté, non ?",
+        "Mais en famille, on n'a jamais de moment pour soi.",
+        "Dans votre culture, vivre seul, c'est bien vu ?"
+      ]
+    },
+    {
+      "id": "teletravail",
+      "source": "type_examen",
+      "sujet": "Le télétravail devrait devenir la norme. Êtes-vous d'accord ?",
+      "contre": [
+        "Mais on perd le contact avec les collègues, non ?",
+        "Tous les métiers ne peuvent pas se faire à distance.",
+        "Est-ce qu'on ne travaille pas plus, finalement, quand on est à la maison ?"
+      ]
+    },
+    {
+      "id": "lettres",
+      "source": "type_examen",
+      "sujet": "Aujourd'hui, on n'écrit presque plus de lettres. Est-ce dommage ?",
+      "contre": [
+        "Un message, c'est plus rapide et ça dit la même chose, non ?",
+        "Qui a encore le temps d'écrire à la main ?",
+        "Vous-même, quand avez-vous écrit une lettre pour la dernière fois ?"
+      ]
+    }
+  ],
+  "sondes_t3": [
+    "Pourquoi pensez-vous cela ?",
+    "Vous avez un exemple concret ?",
+    "Qu'entendez-vous exactement par « {mot} » ?",
+    "Et dans votre pays, c'est la même chose ?",
+    "Donc, pour vous, c'est plutôt positif ou plutôt négatif ?",
+    "Est-ce que vous avez vécu cela personnellement ?"
+  ]
+}

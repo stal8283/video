@@ -1,0 +1,29 @@
+{
+  "name": "tcf-canada-simulateur",
+  "version": "1.0.0",
+  "description": "Simulateur TCF Canada — salle d examen avec examinateur avatar",
+  "main": "server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stal8283/video.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/stal8283/video/issues"
+  },
+  "homepage": "https://github.com/stal8283/video#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "express": "^4.22.3"
+  },
+  "type": "module"
+}

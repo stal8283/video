@@ -1,0 +1,4 @@
+node_modules/
+data/collected-moments.jsonl
+.env
+data/tts-cache/

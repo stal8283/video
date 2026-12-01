@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur TCF Canada — Expression orale</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 1. ACCUEIL -->
+<section id="screen-home" class="screen active">
+  <div class="home">
+    <p class="eyebrow">TCF Canada · Expression orale · timings FEI</p>
+    <h1>Passez l'oral face à l'examinateur.</h1>
+    <p class="lead">12 minutes, 3 tâches, un examinateur qui vous écoute, relance, vous interrompt et ne vous laisse pas vous installer dans le silence. Comme le jour J.</p>
+
+    <form id="home-form" class="card">
+      <label>Nom et prénom (comme sur la convocation)
+        <input name="nom" required autocomplete="name" placeholder="BENALI Yasmine">
+      </label>
+      <label>Centre d'examen
+        <select name="centre">
+          <option>Institut français d'Algérie — Alger</option>
+          <option>Institut français d'Algérie — Oran</option>
+          <option>Institut français d'Algérie — Constantine</option>
+          <option>Institut français d'Algérie — Annaba</option>
+          <option>Institut français d'Algérie — Tlemcen</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>Mode</legend>
+        <label class="radio"><input type="radio" name="mode" value="full" checked> Épreuve complète — 12 min (tâches 1, 2, 3)</label>
+        <label class="radio"><input type="radio" name="mode" value="1"> Tâche 1 seule — entretien dirigé, 2 min</label>
+        <label class="radio"><input type="radio" name="mode" value="2"> Tâche 2 seule — interaction, 2 min de préparation + 3 min 30</label>
+        <label class="radio"><input type="radio" name="mode" value="3"> Tâche 3 seule — point de vue, 4 min 30</label>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="examMode" checked> Conditions réelles : pas de transcription à l'écran pendant l'épreuve</label>
+      <div id="compat" class="notice" hidden></div>
+      <button type="submit" class="primary">Aller en salle d'attente</button>
+    </form>
+    <p class="fine">Sujets de type examen, rédigés pour l'entraînement — pas des sujets réels (les sujets du TCF sont confidentiels). Note indicative, non officielle.</p>
+  </div>
+</section>
+
+<!-- 2. SALLE D'ATTENTE -->
+<section id="screen-wait" class="screen">
+  <div class="wait">
+    <div class="card convocation">
+      <p class="eyebrow">Convocation</p>
+      <h2>TCF Canada — Épreuve d'expression orale</h2>
+      <dl>
+        <dt>Candidat</dt><dd id="c-nom"></dd>
+        <dt>N° candidat</dt><dd id="c-num"></dd>
+        <dt>Centre</dt><dd id="c-centre"></dd>
+        <dt>Date</dt><dd id="c-date"></dd>
+        <dt>Épreuve</dt><dd id="c-epreuve"></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Avant d'entrer</h3>
+      <ul class="rules">
+        <li>Ayez votre convocation et votre pièce d'identité (passeport ou CNI).</li>
+        <li>Téléphone éteint. Pas de dictionnaire, pas de notes personnelles.</li>
+        <li>L'épreuve est enregistrée et notée deux fois (examinateur + second correcteur).</li>
+        <li>Seule la tâche 2 donne 2 minutes de préparation, avec prise de notes.</li>
+        <li>L'examinateur gère le temps : quand c'est fini, c'est fini.</li>
+      </ul>
+      <div class="micline">
+        <span>Micro :</span>
+        <div class="meter"><div id="wait-meter"></div></div>
+        <span id="mic-state">non vérifié</span>
+      </div>
+      <button id="btn-mic" class="secondary">Tester mon micro</button>
+      <button id="btn-enter" class="primary" disabled>Entrer dans la salle</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. SALLE D'EXAMEN -->
+<section id="screen-room" class="screen">
+  <header class="room-bar">
+    <div><strong id="task-label">Tâche 1</strong> <span id="task-sub" class="muted"></span></div>
+    <div class="timers">
+      <span class="rec"><i></i> REC</span>
+      <span id="phase-label" class="muted"></span>
+      <span id="timer" class="timer">02:00</span>
+    </div>
+  </header>
+
+  <div class="room">
+    <div class="stage">
+      <div class="avatar-wrap" id="avatar-wrap" data-state="idle">
+        <svg id="avatar" viewBox="0 0 400 420" aria-label="Examinateur">
+          <defs>
+            <linearGradient id="wall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9e4da"/><stop offset="1" stop-color="#d8d1c4"/></linearGradient>
+          </defs>
+          <rect width="400" height="420" fill="url(#wall)"/>
+          <rect x="250" y="40" width="110" height="80" rx="4" fill="#c9c1b2"/>
+          <rect x="258" y="48" width="94" height="64" fill="#b9c7cf"/>
+          <!-- body -->
+          <g id="body">
+            <path d="M95 420 C100 330 140 300 200 300 C260 300 300 330 305 420 Z" fill="#2f3e52"/>
+            <path d="M178 300 L200 345 L222 300 Z" fill="#f4f1ea"/>
+            <path d="M196 312 L204 312 L208 380 L200 392 L192 380 Z" fill="#7a2e2e"/>
+          </g>
+          <g id="head">
+            <rect x="182" y="260" width="36" height="46" rx="10" fill="#c99a7a"/>
+            <ellipse cx="200" cy="200" rx="68" ry="82" fill="#d9ab8a"/>
+            <path d="M132 190 C128 120 170 104 204 106 C246 108 274 134 268 196 C262 160 240 146 204 146 C170 146 146 158 132 190 Z" fill="#3a2b23"/>
+            <ellipse cx="133" cy="212" rx="10" ry="18" fill="#cf9f7f"/>
+            <ellipse cx="267" cy="212" rx="10" ry="18" fill="#cf9f7f"/>
+            <!-- brows -->
+            <path id="brow-l" d="M158 172 Q174 164 188 170" stroke="#3a2b23" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path id="brow-r" d="M212 170 Q226 164 242 172" stroke="#3a2b23" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <!-- eyes -->
+            <g id="eyes">
+              <ellipse cx="173" cy="194" rx="8" ry="7" fill="#fff"/>
+              <ellipse cx="227" cy="194" rx="8" ry="7" fill="#fff"/>
+              <circle class="pupil" cx="174" cy="195" r="4" fill="#2a211c"/>
+              <circle class="pupil" cx="228" cy="195" r="4" fill="#2a211c"/>
+              <rect id="lids" x="160" y="184" width="80" height="0" fill="#d9ab8a"/>
+            </g>
+            <!-- glasses -->
+            <g fill="none" stroke="#1f1f1f" stroke-width="3">
+              <rect x="153" y="180" width="40" height="30" rx="8"/>
+              <rect x="207" y="180" width="40" height="30" rx="8"/>
+              <path d="M193 192 L207 192"/>
+            </g>
+            <path d="M200 200 Q195 222 200 228 Q205 230 208 226" stroke="#b98b6c" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- mouth -->
+            <ellipse id="mouth" cx="200" cy="250" rx="16" ry="2.5" fill="#7a3b34"/>
+            <path d="M182 248 Q200 254 218 248" stroke="#a8665a" stroke-width="2" fill="none"/>
+          </g>
+          <!-- desk -->
+          <rect x="0" y="372" width="400" height="48" fill="#8a6a4a"/>
+          <rect x="0" y="368" width="400" height="8" fill="#a07c57"/>
+          <rect x="60" y="356" width="120" height="16" fill="#fafafa" transform="rotate(-3 120 364)"/>
+          <g id="pen"><rect x="150" y="330" width="6" height="40" rx="2" fill="#1d3557" transform="rotate(25 153 350)"/></g>
+          <rect x="300" y="352" width="34" height="20" rx="3" fill="#333"/>
+          <circle id="rec-dot" cx="327" cy="358" r="3" fill="#e63946"/>
+        </svg>
+        <div class="nameplate">Examinateur · Salle 3</div>
+        <div class="caption" id="caption" hidden></div>
+      </div>
+
+      <div class="status-row">
+        <div id="turn-indicator" class="turn">En attente</div>
+        <div class="meter"><div id="room-meter"></div></div>
+      </div>
+      <div class="controls">
+        <button id="btn-done" class="secondary" title="Si l'examinateur ne réagit pas">J'ai fini ma réponse</button>
+        <button id="btn-skip-prep" class="secondary" hidden>Terminer la préparation</button>
+        <button id="btn-stop" class="ghost">Abandonner</button>
+      </div>
+      <form id="typed" class="typed" hidden>
+        <input id="typed-input" placeholder="Reconnaissance vocale indisponible : tapez votre réponse">
+        <button class="secondary">Envoyer</button>
+      </form>
+    </div>
+
+    <aside class="side">
+      <div id="subject" class="card subject" hidden></div>
+      <div id="notes-card" class="card" hidden>
+        <h3>Brouillon (tâche 2)</h3>
+        <textarea id="notes" placeholder="Vos questions : prix ? horaires ? conditions ?…"></textarea>
+      </div>
+      <div id="live-transcript" class="card transcript" hidden>
+        <h3>Transcription</h3>
+        <div id="transcript-log"></div>
+        <p id="interim" class="interim"></p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 4. RÉSULTATS -->
+<section id="screen-results" class="screen">
+  <div class="results">
+    <p class="eyebrow">Résultat indicatif — non officiel</p>
+    <h1 id="res-title">Correction en cours…</h1>
+    <div id="res-summary" class="card"></div>
+    <div id="res-tasks"></div>
+    <div class="card">
+      <h3>Réécouter votre épreuve</h3>
+      <audio id="replay" controls></audio>
+    </div>
+    <details class="card"><summary>Transcription complète</summary><div id="res-transcript"></div></details>
+
+    <form id="collect" class="card">
+      <h3>Vous avez déjà passé le vrai TCF ? Aidez les prochains candidats.</h3>
+      <p class="muted">Racontez un moment de votre épreuve : une question de l'examinateur, une réaction, un piège, le déroulement à votre centre. Ne recopiez pas de sujet confidentiel mot pour mot — décrivez le type de situation.</p>
+      <div class="row">
+        <label>Centre <input name="centre" placeholder="Alger"></label>
+        <label>Mois de l'examen <input name="date_examen" placeholder="2026-11"></label>
+        <label>Tâche
+          <select name="tache"><option value="">—</option><option>1</option><option>2</option><option>3</option></select>
+        </label>
+        <label>Type
+          <select name="type"><option value="relance">Relance / question de l'examinateur</option><option value="comportement">Comportement de l'examinateur</option><option value="deroulement">Déroulement / logistique</option><option value="theme">Type de thème</option><option value="autre">Autre</option></select>
+        </label>
+      </div>
+      <textarea name="moment" required placeholder="Ex. : en tâche 3, l'examinateur m'a coupé au bout d'une minute pour me demander un exemple personnel…"></textarea>
+      <button class="secondary">Envoyer ce moment</button>
+      <span id="collect-ok" class="muted"></span>
+    </form>
+    <button id="btn-again" class="primary">Repasser l'épreuve</button>
+  </div>
+</section>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
