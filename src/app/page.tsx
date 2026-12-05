@@ -1,0 +1,154 @@
+import Link from "next/link";
+import NclcCalculator from "@/components/NclcCalculator";
+import PricingCards from "@/components/PricingCards";
+
+const EPREUVES = [
+  { title: "Compréhension écrite", meta: "39 questions · 60 min", href: "/entrainement/comprehension-ecrite", ready: true },
+  { title: "Compréhension orale", meta: "39 questions · 35 min", href: "/entrainement/comprehension-orale", ready: true },
+  { title: "Expression écrite", meta: "3 tâches · 60 min", href: "#", ready: false },
+  { title: "Expression orale", meta: "3 tâches · 12 min", href: "#", ready: false },
+];
+
+const FEATURES = [
+  { t: "Conditions réelles", d: "Chronomètre officiel, une seule écoute à l'oral, questions de difficulté croissante du A1 au C2." },
+  { t: "Score sur 699", d: "Le barème pondéré du TCF Canada appliqué à chaque série, avec votre niveau CECR." },
+  { t: "Conversion NCLC", d: "Voyez instantanément où vous situe votre score pour Entrée express et l'immigration." },
+  { t: "Corrections expliquées", d: "Chaque réponse est justifiée à partir du document, pour comprendre vos erreurs." },
+  { t: "Suivi de progression", d: "Historique de vos tentatives, meilleur score et niveau par compétence." },
+  { t: "Accès 24 h/24", d: "Sur ordinateur, tablette ou téléphone, à votre rythme." },
+];
+
+export default function Home() {
+  return (
+    <>
+      {/* Hero */}
+      <section className="hero-glow">
+        <div className="mx-auto grid max-w-[1500px] items-center gap-12 px-4 py-20 sm:px-10 lg:grid-cols-2 lg:py-32">
+          <div>
+            <p className="eyebrow mb-6">TCF Canada · TCF Québec</p>
+            <h1 className="text-[40px] font-semibold leading-[1.05] sm:text-[63px]">
+              Votre NCLC se joue
+              <br />
+              le jour de l&apos;examen.
+              <br />
+              <span className="text-coral">Préparez-le ici.</span>
+            </h1>
+            <p className="mt-8 max-w-xl text-lg text-cream/90 sm:text-[22px] sm:leading-[1.35]">
+              Des séries chronométrées dans les conditions de l&apos;examen, un score calculé sur 699 et sa conversion NCLC
+              immédiate. Sachez exactement où vous en êtes avant le vrai test.
+            </p>
+            <div className="mt-10 flex flex-wrap items-center gap-6">
+              <Link href="/entrainement/comprehension-ecrite/serie-1" className="btn btn-coral !px-10 !py-5">
+                Faire une série gratuite <span aria-hidden>↗</span>
+              </Link>
+              <Link href="#nclc" className="font-semibold underline underline-offset-4 hover:text-coral">
+                Calculer mon niveau NCLC
+              </Link>
+            </div>
+          </div>
+          <div className="card-cream p-8 sm:p-12">
+            <p className="eyebrow">Exemple de résultat</p>
+            <p className="mt-4 font-head text-[72px] font-semibold leading-none">
+              512<span className="text-3xl text-dim">/699</span>
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <span className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-cream">C1</span>
+              <span className="rounded-full bg-coral px-4 py-2 text-sm font-bold text-white">NCLC 8</span>
+            </div>
+            <div className="mt-8 space-y-3">
+              {[
+                ["A1–A2", 100],
+                ["B1", 89],
+                ["B2", 70],
+                ["C1", 50],
+                ["C2", 25],
+              ].map(([lvl, pct]) => (
+                <div key={lvl} className="flex items-center gap-4">
+                  <span className="w-14 text-sm font-bold text-dim">{lvl}</span>
+                  <div className="h-3 flex-1 overflow-hidden rounded-full bg-ink/10">
+                    <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="w-10 text-right text-sm font-semibold">{pct}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="stripe-band py-4 text-center text-[15px] font-bold uppercase tracking-wide">
+        La Série 1 est gratuite, sans carte de crédit
+      </div>
+
+      {/* Épreuves */}
+      <section className="bg-cream text-ink">
+        <div className="mx-auto max-w-[1500px] px-4 py-24 sm:px-10">
+          <p className="eyebrow">Les 4 épreuves</p>
+          <h2 className="mt-4 max-w-3xl text-[40px] font-semibold leading-[1.05] sm:text-[54px]">
+            Entraînez chaque compétence évaluée
+          </h2>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {EPREUVES.map((e) => (
+              <Link
+                key={e.title}
+                href={e.href}
+                className={`group flex min-h-[220px] flex-col justify-between rounded-[20px] bg-ink p-7 text-cream ${e.ready ? "hover:ring-2 hover:ring-coral" : "pointer-events-none opacity-60"}`}
+              >
+                <span className="text-sm text-muted">{e.meta}</span>
+                <div>
+                  <h3 className="text-2xl font-semibold">{e.title}</h3>
+                  <span className="mt-3 inline-block text-sm font-bold uppercase text-coral">
+                    {e.ready ? "Commencer ↗" : "Bientôt disponible"}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section>
+        <div className="mx-auto max-w-[1500px] px-4 py-24 sm:px-10">
+          <p className="eyebrow">Pourquoi TCFreussi</p>
+          <h2 className="mt-4 max-w-3xl text-[40px] font-semibold leading-[1.05] sm:text-[54px]">
+            Pas de surprise le jour J
+          </h2>
+          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f, i) => (
+              <div key={f.t} className="card p-8">
+                <span className="font-head text-coral">0{i + 1}</span>
+                <h3 className="mt-4 text-2xl font-semibold">{f.t}</h3>
+                <p className="mt-3 text-muted">{f.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NCLC */}
+      <section id="nclc" className="scroll-mt-24 bg-raised">
+        <div className="mx-auto grid max-w-[1500px] gap-12 px-4 py-24 sm:px-10 lg:grid-cols-[1fr_1.4fr]">
+          <div>
+            <p className="eyebrow">Calculateur</p>
+            <h2 className="mt-4 text-[40px] font-semibold leading-[1.05] sm:text-[54px]">Quel est votre niveau NCLC ?</h2>
+            <p className="mt-6 text-lg text-muted">
+              Entrez vos scores du TCF Canada (ou ceux d&apos;une série d&apos;entraînement) pour obtenir votre équivalence NCLC
+              selon le barème d&apos;IRCC. Les épreuves d&apos;expression sont notées sur 20.
+            </p>
+          </div>
+          <NclcCalculator />
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section id="tarifs">
+        <div className="mx-auto max-w-[1500px] px-4 py-24 sm:px-10">
+          <p className="eyebrow">Tarifs</p>
+          <h2 className="mb-12 mt-4 text-[40px] font-semibold leading-[1.05] sm:text-[54px]">Un forfait selon votre date d&apos;examen</h2>
+          <PricingCards />
+        </div>
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #111215;
+  --color-raised: #17181c;
+  --color-raised-2: #1b1d22;
+  --color-cream: #f4f1ec;
+  --color-muted: #a6aab1;
+  --color-dim: #6f747c;
+  --color-coral: #ff5b2e;
+  --color-coral-dark: #c2421b;
+  --color-deep: #3b140a;
+  --color-ink: #111215;
+  --color-ok: #3fbf7f;
+  --font-head: var(--font-sora), sans-serif;
+  --font-body: var(--font-manrope), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-cream);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+.font-head {
+  font-family: var(--font-head);
+  letter-spacing: -0.02em;
+}
+
+.hero-glow {
+  background:
+    radial-gradient(1200px 600px at 20% -10%, #3b140a 0%, transparent 70%),
+    linear-gradient(180deg, #24120c 0%, #111215 100%);
+}
+
+.stripe-band {
+  background: repeating-linear-gradient(
+    135deg,
+    #3b140a 0 10px,
+    #33110a 10px 20px
+  );
+}
+
+@layer components {
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 9999px;
+  padding: 0.95rem 1.9rem;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-coral {
+  background: var(--color-coral);
+  color: #fff;
+}
+.btn-coral:hover {
+  background: var(--color-coral-dark);
+}
+.btn-ghost {
+  border: 1px solid rgba(244, 241, 236, 0.25);
+  color: var(--color-cream);
+}
+.btn-ghost:hover {
+  background: rgba(244, 241, 236, 0.08);
+}
+.btn-dark {
+  background: var(--color-ink);
+  color: var(--color-cream);
+}
+.btn-dark:hover {
+  background: #000;
+}
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.card {
+  background: var(--color-raised-2);
+  border-radius: 20px;
+}
+.card-cream {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  border-radius: 20px;
+}
+.eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-coral);
+}
+}
+
