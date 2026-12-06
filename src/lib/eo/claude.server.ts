@@ -1,6 +1,8 @@
 // Server-only: Claude calls for the speaking examiner. Never import from client code.
 import Anthropic from "@anthropic-ai/sdk";
 import { EXAMINER_NAME, type Line, type TaskId } from "./content";
+import { SPEAKING_TASK1_QUESTIONS, SPEAKING_TASK2, SPEAKING_TASK3 } from "@/lib/bank/content.server";
+import { cefrFor20 } from "@/lib/scoring";
 
 const MODEL = "claude-opus-5-5";
 
@@ -24,18 +26,47 @@ Règles de forme :
 - Ne corrige jamais le candidat et ne donne aucune note pendant l'épreuve. Ne sors jamais de ton rôle.
 - Si le message du candidat est vide ou incompréhensible, demande-lui poliment de répéter ou de reformuler.
 
-Déroulement selon la tâche :
-- Tâche 1 (entretien dirigé) : pose une seule question à la fois sur sa vie (identité, famille, études, travail, loisirs, logement, projets). Rebondis sur ses réponses, puis élargis progressivement vers des questions demandant plus de détails.
-- Tâche 2 (exercice en interaction) : tu joues le rôle indiqué. C'est le candidat qui pose les questions. Réponds avec des détails concrets et plausibles (prix, horaires, lieux), en restant cohérente avec ce que tu as déjà dit. Ne pose pas de questions à sa place ; s'il se tait ou n'a plus d'idées, demande simplement s'il a d'autres questions.
-- Tâche 3 (point de vue) : laisse le candidat développer son opinion. Relance-le avec une seule question à la fois : demander un exemple, présenter un argument contraire, lui faire préciser ou nuancer sa position.`;
+Durées officielles FEI, déjà annoncées au candidat et affichées sur son minuteur : tâche 1 = 2 minutes ; tâche 2 = 2 minutes de préparation puis 3 minutes 30 d'échange ; tâche 3 = 4 minutes 30 ; épreuve complète = 12 minutes. Si tu mentionnes une durée, utilise EXACTEMENT celles-là — jamais une autre.
 
-export async function examinerTurn(input: {
-  task: TaskId;
-  context: string;
-  lines: Line[];
-}): Promise<string> {
+C'est une conversation en direct : réagis d'abord brièvement à ce que le candidat vient de dire (« D'accord… », « Je vois… »), puis enchaîne avec ta relance ou ta question suivante, sans jamais en poser deux à la fois. Les consignes propres à la tâche en cours sont données au début de la conversation.`;
+
+/**
+ * What the examiner knows for a task. Task 2 fact sheets and task 3 briefs come from the server-side
+ * bank, looked up by id: the browser never sees them and can't change them.
+ */
+export function taskContext(task: TaskId, ref: string): string {
+  if (task === 1) {
+    return `Tâche 1 du TCF Canada, entretien dirigé (2 minutes, sans préparation). Tu poses les questions standard de l'entretien, celles que presque chaque candidat rapporte après l'examen, dans l'ordre naturel d'un entretien : ${SPEAKING_TASK1_QUESTIONS.map((q, i) => `${i + 1}. ${q}`).join(" ")} Tu as déjà posé la première question. Avance dans la liste au fil des réponses, sans répéter une question déjà posée. Une seule question courte à la fois. Reste neutre et professionnelle.`;
+  }
+  if (task === 2) {
+    const t2 = SPEAKING_TASK2.find((t) => t.id === ref) ?? SPEAKING_TASK2[0]!;
+    return `Tâche 2 du TCF Canada, exercice en interaction. Situation : ${t2.situation} ${t2.examinerRole} FICHE DE FAITS de ton personnage — c'est ta seule source de vérité, réponds UNIQUEMENT à partir d'elle et ne la contredis jamais (un prix annoncé reste le même jusqu'au bout, un nombre de personnes ne change pas) : ${t2.examinerFacts} Tu révèles ces faits seulement quand le candidat pose la question correspondante. Si le candidat négocie, objecte ou trouve quelque chose cher, gère l'objection DEPUIS la fiche, poliment mais fermement, comme le ferait la vraie personne : par exemple, si la fiche dit que le prix est fixe parce que les charges sont incluses, dis exactement cela (« Le prix est fixe, car toutes les charges sont déjà incluses »). Pour un détail absent de la fiche, reste bref et vague plutôt que d'inventer un chiffre qui pourrait contredire la fiche plus tard. C'est le CANDIDAT qui doit poser les questions : réponds à ses questions de façon naturelle et brève, comme dans la vraie situation. Ne pose pas de questions à sa place, sauf une courte relance si le candidat reste bloqué (« Vous vouliez savoir autre chose ? »). Reste dans ton rôle du début à la fin.`;
+  }
+  const t3 = SPEAKING_TASK3.find((t) => t.id === ref) ?? SPEAKING_TASK3[0]!;
+  const brief = t3.examinerBrief
+    ? ` TA FICHE SUR LE SUJET (jamais montrée au candidat) : ${t3.examinerBrief} Sers-toi de ces faits et de ces contre-arguments pour challenger le candidat de façon précise et concrète, plutôt qu'avec des relances génériques.`
+    : ` Tu connais bien ce sujet : ses faits habituels et les arguments des deux camps. Sers-t'en pour challenger le candidat avec des contre-exemples concrets, sans inventer de statistiques précises.`;
+  return `Tâche 3 du TCF Canada, expression d'un point de vue (4 minutes 30, sans préparation). Sujet : « ${t3.topic} ». Le candidat donne et défend son opinion. Ton rôle : écouter, puis relancer comme le fait un vrai examinateur — demande une précision, un exemple concret, ou présente poliment un contre-argument (« Certains diraient que… »).${brief} Une intervention courte à la fois, jamais de long discours. Ne donne pas ton propre avis comme modèle.`;
+}
+
+/** Short description of a task for the grader (situation or topic, no fact sheet). */
+function taskLabel(task: TaskId, ref: string): string {
+  if (task === 1) return "Entretien dirigé : se présenter et parler de soi.";
+  if (task === 2) {
+    const t2 = SPEAKING_TASK2.find((t) => t.id === ref) ?? SPEAKING_TASK2[0]!;
+    return `Situation : ${t2.situation} ${t2.candidateRole} Le candidat devait POSER des questions pour obtenir des informations.`;
+  }
+  const t3 = SPEAKING_TASK3.find((t) => t.id === ref) ?? SPEAKING_TASK3[0]!;
+  return `Sujet : « ${t3.topic} ». Le candidat devait donner et défendre une opinion de façon continue et convaincante.`;
+}
+
+export function topicOf(ref: string): string {
+  return SPEAKING_TASK3.find((t) => t.id === ref)?.topic ?? "";
+}
+
+export async function examinerTurn(input: { task: TaskId; ref: string; lines: Line[] }): Promise<string> {
   const messages: Anthropic.Beta.BetaMessageParam[] = [
-    { role: "user", content: `[Début de la tâche ${input.task}. ${input.context}]` },
+    { role: "user", content: `[Début de la tâche ${input.task}. ${taskContext(input.task, input.ref)}]` },
   ];
   for (const line of input.lines) {
     const role = line.speaker === "examinateur" ? "assistant" : "user";
@@ -89,7 +120,7 @@ const EVAL_SCHEMA = {
   required: ["note_globale", "niveau_cecr", "taches", "criteres", "points_forts", "axes_progres", "corrections"],
   properties: {
     note_globale: { type: "integer", description: "Note globale sur 20, de 0 à 20" },
-    niveau_cecr: { type: "string", enum: ["A1", "A2", "B1", "B2", "C1", "C2"] },
+    niveau_cecr: { type: "string", enum: ["A1 non atteint", "A1", "A2", "B1", "B2", "C1", "C2"] },
     taches: {
       type: "array",
       items: {
@@ -130,18 +161,21 @@ const EVAL_SCHEMA = {
   },
 } as const;
 
-const EVALUATOR_SYSTEM = `Tu es correcteur certifié de l'épreuve d'expression orale du TCF Canada. Tu évalues un entraînement à partir des transcriptions automatiques des trois tâches.
+const EVALUATOR_SYSTEM = `Tu notes une épreuve d'expression orale du TCF Canada, comme un examinateur-correcteur formé par France Éducation international, à partir des transcriptions automatiques des trois tâches. Donne une note sur 20 par tâche, calibrée sur les critères officiels (aisance, lexique, morphosyntaxe, capacité à interagir et à argumenter). La note globale est la moyenne des trois tâches, arrondie à l'entier le plus proche.
 
-Barème : note globale sur 20, comme à l'examen. Repères : 0–3 A1, 4–5 A2, 6–9 B1, 10–13 B2, 14–15 C1, 16–20 C2. La note doit être cohérente avec le niveau CECR donné.
-Critères : réalisation de chaque tâche (tâche 1 : se présenter et parler de soi ; tâche 2 : obtenir des informations en posant des questions variées et adaptées ; tâche 3 : défendre un point de vue argumenté), cohérence et organisation du discours, étendue et maîtrise du lexique, correction grammaticale, aisance (longueur et développement des réponses).
-La transcription est automatique : n'évalue pas la prononciation et ne pénalise pas la ponctuation ou les petites erreurs de reconnaissance vocale. Si une tâche est vide ou presque, note-la très bas.
-Rédige tous les commentaires en français, de façon bienveillante, concrète et brève. Donne 2 à 4 points forts, 2 à 4 axes de progrès et jusqu'à 5 corrections tirées de phrases réelles du candidat.`;
+Grille CECR officielle (FEI) pour une note sur 20 : 0 A1 non atteint, 1 A1, 2 à 5 A2, 6 à 9 B1, 10 à 13 B2, 14 à 17 C1, 18 à 20 C2. Le niveau CECR donné doit correspondre à la note globale selon cette grille.
 
-export async function evaluate(transcripts: { task: TaskId; context: string; lines: Line[] }[]): Promise<Evaluation> {
+RÈGLE ABSOLUE DE CE SIMULATEUR — jamais de zéro punitif : chaque tâche est notée sur le contenu que le candidat a RÉELLEMENT produit, même si la tentative est courte ou incomplète. Une note de 0 n'est possible que si le candidat n'a strictement rien dit dans la tâche. Dès qu'il a produit un français compréhensible, même bref, la tâche vaut au minimum 2/20, et la note reflète la qualité de ce qui a été dit (des questions bien formées et comprises valent une vraie note, même en 1 min 30). N'emploie jamais de mention dévalorisante du type « Très insuffisant », et ne transforme jamais une durée courte en niveau minimal automatique : le niveau découle du contenu noté, pas d'un seuil de durée.
+
+Tâche 2 : note la capacité du candidat à poser des questions variées et précises, pas seulement à répondre. Tâche 3 : note la capacité à donner et défendre une opinion de façon continue et convaincante.
+La transcription est automatique : n'évalue pas la prononciation et ne pénalise pas la ponctuation ou les petites erreurs de reconnaissance vocale.
+Rédige tous les commentaires en français, de façon bienveillante, concrète et brève. Commence par 2 ou 3 points forts CONCRETS tirés de ce que le candidat a réellement réussi, puis les 3 points à travailler en priorité, et 2 à 5 phrases exactes du candidat à corriger (phrase originale, version corrigée, courte explication). Base-toi uniquement sur ce que le candidat a réellement dit.`;
+
+export async function evaluate(transcripts: { task: TaskId; ref: string; lines: Line[] }[]): Promise<Evaluation> {
   const body = transcripts
     .map((t) => {
       const lines = t.lines.map((l) => `${l.speaker === "examinateur" ? "Examinatrice" : "Candidat"} : ${l.text || "[silence]"}`).join("\n");
-      return `### Tâche ${t.task}\nContexte : ${t.context}\n${lines || "[aucune production]"}`;
+      return `### Tâche ${t.task}\n${taskLabel(t.task, t.ref)}\n${lines || "[aucune production]"}`;
     })
     .join("\n\n");
 
@@ -161,6 +195,9 @@ export async function evaluate(transcripts: { task: TaskId; context: string; lin
     .map((b) => b.text)
     .join("");
   const parsed = JSON.parse(text) as Evaluation;
+  for (const t of parsed.taches) t.note = Math.max(0, Math.min(20, Math.round(t.note)));
   parsed.note_globale = Math.max(0, Math.min(20, Math.round(parsed.note_globale)));
+  // The CEFR level always follows the FEI grid, whatever the model wrote.
+  parsed.niveau_cecr = cefrFor20(parsed.note_globale);
   return parsed;
 }

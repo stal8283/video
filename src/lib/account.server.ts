@@ -9,6 +9,7 @@ export interface Profile {
   full_name: string | null;
   role: "student" | "admin";
   eo_free_used: number;
+  ee_free_used: number;
   eo_exam_id: string | null;
   eo_exam_expires: string | null;
   created_at: string;

@@ -4,9 +4,11 @@ import Logo from "./Logo";
 import { signInHref, signOut, useUser } from "@/lib/store";
 
 const NAV = [
-  { to: "/entrainement/$epreuve", params: { epreuve: "comprehension-ecrite" }, label: "Compréhension écrite" },
-  { to: "/entrainement/$epreuve", params: { epreuve: "comprehension-orale" }, label: "Compréhension orale" },
-  { to: "/expression-orale", label: "Expression orale" },
+  { to: "/entrainement/$epreuve", params: { epreuve: "comprehension-orale" }, label: "Écoute" },
+  { to: "/entrainement/$epreuve", params: { epreuve: "comprehension-ecrite" }, label: "Lecture" },
+  { to: "/expression-ecrite", label: "Écrit" },
+  { to: "/expression-orale", label: "Oral" },
+  { to: "/guide-algerie", label: "Guide Algérie" },
   { to: "/tarifs", label: "Tarifs" },
 ] as const;
 

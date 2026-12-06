@@ -5,17 +5,17 @@ import PricingCards from "@/components/PricingCards";
 const EPREUVES = [
   { title: "Compréhension écrite", meta: "39 questions · 60 min", href: "/entrainement/comprehension-ecrite", ready: true },
   { title: "Compréhension orale", meta: "39 questions · 35 min", href: "/entrainement/comprehension-orale", ready: true },
-  { title: "Expression écrite", meta: "3 tâches · 60 min", href: "#", ready: false },
+  { title: "Expression écrite", meta: "3 tâches · 60 min · correction IA", href: "/expression-ecrite", ready: true },
   { title: "Expression orale", meta: "3 tâches · 12 min · examinateur IA", href: "/expression-orale", ready: true },
 ];
 
 const FEATURES = [
-  { t: "Conditions réelles", d: "Chronomètre officiel, une seule écoute à l'oral, questions de difficulté croissante du A1 au C2." },
-  { t: "Score sur 699", d: "Le barème pondéré du TCF Canada appliqué à chaque série, avec votre niveau CECR." },
+  { t: "Conditions réelles", d: "Durées officielles (35 min à l'écoute, 60 min en lecture et à l'écrit, 12 min à l'oral) et une seule écoute par document." },
+  { t: "Niveau CECR d'abord", d: "Votre niveau CECR selon la grille de France Éducation international, avec un score estimé sur 699." },
   { t: "Conversion NCLC", d: "Voyez instantanément où vous situe votre score pour Entrée express et l'immigration." },
   { t: "Corrections expliquées", d: "Chaque réponse est justifiée à partir du document, pour comprendre vos erreurs." },
   { t: "Suivi de progression", d: "Historique de vos tentatives, meilleur score et niveau par compétence." },
-  { t: "Accès 24 h/24", d: "Sur ordinateur, tablette ou téléphone, à votre rythme." },
+  { t: "Pensé pour l'Algérie", d: "Les 5 centres de l'Institut français, l'inscription IFAL, les tarifs en dinars et les arnaques à éviter." },
 ];
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -40,7 +40,7 @@ function Home() {
               immédiate. Sachez exactement où vous en êtes avant le vrai test.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-6">
-              <Link to="/entrainement/$epreuve/$serie" params={{ epreuve: "comprehension-ecrite", serie: "serie-1" }} className="btn btn-coral !px-10 !py-5">
+              <Link to="/entrainement/$epreuve/$serie" params={{ epreuve: "comprehension-ecrite", serie: "septembre-2026" }} className="btn btn-coral !px-10 !py-5">
                 Faire une série gratuite <span aria-hidden>↗</span>
               </Link>
               <Link to="/" hash="nclc" className="font-semibold underline underline-offset-4 hover:text-coral">

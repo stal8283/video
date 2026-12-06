@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { activeGrant, allowanceOf, profileOf } from "@/lib/account.server";
 import { json } from "@/lib/eo/validate.server";
+import { FREE_EE } from "@/lib/plans";
 import { currentUser, db, hasSupabase } from "@/lib/supabase.server";
 
 /** The signed-in student: profile, active plan, speaking allowance and payment requests. */
@@ -35,6 +36,8 @@ export const Route = createFileRoute("/api/me")({
               plan: a.plan,
               planExpires: a.expiresAt,
               eo: { used: a.used, allowance: a.allowance },
+              // Free writing corrections left (null = covered by the active plan).
+              eeFreeLeft: grant ? null : Math.max(0, FREE_EE - (profile.ee_free_used ?? 0)),
               payments: payments.data ?? [],
               admin: profile.role === "admin",
               createdAt: profile.created_at,

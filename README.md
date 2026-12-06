@@ -1,6 +1,6 @@
 # TCFreussi
 
-Preparation platform for the **TCF Canada**: timed practice series scored out of 699 with CEFR and NCLC conversion, an **AI speaking examiner with a talking avatar**, and a progress dashboard.
+Preparation platform for the **TCF Canada**, built for Algerian candidates: 3 dated listening and 3 dated reading series (234 questions, graded on the server, CEFR first with the NCLC equivalent), 11 monthly writing combinations corrected /20 by AI, an **AI speaking examiner with a talking avatar** (70 task 2 situations with fact sheets, 78 task 3 topics), an Algeria guide, and a progress dashboard.
 
 Stack: TanStack Start (React 19, Vite) on Cloudflare Workers, hosted on **Whop** (https://tcfreussi.whop.site, hosting only) · **Supabase** (accounts, database, receipt storage) · Tailwind CSS 4 · Claude API · ElevenLabs (optional).
 
@@ -20,7 +20,7 @@ Local confirmation and reset emails land in Mailpit at http://127.0.0.1:54324.
 ## Supabase setup (once)
 
 1. Create a project at https://supabase.com (free tier is enough to start).
-2. **Database**: open *SQL Editor*, paste `supabase/migrations/20261206000000_init.sql`, run it. (Or `npx supabase link --project-ref <ref> && npx supabase db push`.)
+2. **Database**: open *SQL Editor* and run each file of `supabase/migrations/` in order (`20261206000000_init.sql`, then `20261207000000_bank.sql`). (Or `npx supabase link --project-ref <ref> && npx supabase db push`.)
 3. **Auth → URL Configuration**: Site URL `https://tcfreussi.whop.site`, Redirect URLs `https://tcfreussi.whop.site/**`.
 4. **Auth → Providers → Google**: enable it with a Google OAuth client (Google Cloud Console → Credentials → OAuth client ID, type *Web*, authorized redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`).
 5. **Auth → SMTP**: plug in an email provider (Resend, Brevo…). Supabase's built-in sender only sends a couple of emails per hour, which is not enough for sign-up confirmations.
@@ -62,8 +62,10 @@ The `whop()` Vite plugin packs `dist/client` + `dist/server` into the archive Wh
 | Route | What it does |
 |---|---|
 | `/` | Landing, NCLC calculator, pricing |
-| `/entrainement/$epreuve` | Reading / listening series list |
-| `/entrainement/$epreuve/$serie` | Test engine: timer, question grid, /699 scoring, corrections |
+| `/entrainement/$epreuve` | Reading / listening: the 3 dated series (Série 1 free, 2 and 3 with a plan), the next one suggested |
+| `/entrainement/$epreuve/$serie` | Test engine: official timer, question grid, one listen per document, graded on the server, justified corrections |
+| `/expression-ecrite`, `/expression-ecrite/$combo` | Monthly writing combinations: 3 tasks, 60-minute timer, word meters, AI correction per criterion /20 with corrected version |
+| `/guide-algerie` | Taking the TCF in Algeria: the 5 IFA centres, IFAL booking, fee range, scams, exam day, CEFR vs NCLC |
 | `/expression-orale` | **AI speaking examiner** (3 tasks, talking avatar, /20 grade, NCLC, corrections) |
 | `/connexion` | Sign in (email or username + password, Google) and sign up |
 | `/mot-de-passe-oublie`, `/nouveau-mot-de-passe` | Password reset by email, password change |
@@ -71,7 +73,10 @@ The `whop()` Vite plugin packs `dist/client` + `dist/server` into the archive Wh
 | `/tableau-de-bord` | The student's own space: plan and expiry, scores and NCLC per skill, history, payments and their status, account |
 | `/admin` | Admins only: check payments (reference, payer, receipt) and approve or refuse |
 | `/api/auth/*` | Public Supabase config, username sign-in, username availability, email/OAuth callback |
-| `/api/me`, `/api/attempts`, `/api/payments` | The signed-in student's account, practice history, payment declarations |
+| `/api/me`, `/api/attempts`, `/api/payments` | The signed-in student's account, practice history (read-only), payment declarations |
+| `/api/series`, `/api/grade` | Series without their answers; server-side grading that also saves the attempt |
+| `/api/ee/combinations`, `/api/ee/correct` | Writing combinations; AI correction (1 free per account, 30 per day with a plan) |
+| `/api/eo/topics` | Task 2 situations and task 3 topics, without the examiner's fact sheets |
 | `/api/admin/payments` | Admin list / approve / reject |
 | `/api/eo/start` | Spends one speaking simulation and opens a 2-hour exam pass |
 | `/api/eo/*` | `turn`, `evaluate` (Claude), `tts`, `stt` (ElevenLabs): only answer inside an exam pass |
@@ -94,9 +99,15 @@ The `whop()` Vite plugin packs `dist/client` + `dist/server` into the archive Wh
 - The avatar's mouth is driven every frame by the real audio volume (ElevenLabs audio through a Web Audio analyser) or by word-boundary events (browser voice). It blinks, nods while listening and reacts to the microphone level.
 - A turn ends on "J'ai terminé", after 2.5 s of silence, or when the task timer runs out. Keyboard input is available for browsers without speech recognition.
 - Claude (`claude-opus-5-5`) plays the examiner at low effort for fast replies and grades at high effort with a JSON schema. Server-side refusal fallbacks are enabled.
-- Scenarios (task 2) and topics (task 3) are original and live in `src/lib/eo/content.ts`.
+- The candidate picks a task 2 situation and a task 3 topic, or lets the app draw them. The examiner's fact sheet (task 2) and brief (task 3) are added on the server from the content bank: a stated price never changes, and objections are handled from the sheet.
+- The grader follows the FEI grid (CEFR from the /20 mark) and never gives a punitive zero: a short but comprehensible answer is marked on what was said.
+
+### Content bank (`src/lib/bank`)
+- `content.server.ts` and `series2.server.ts` are imported as-is from the TCF Canada Simulator beta (mohammedtoufik10-beep/Tcf-prep-app, "Beta v18"). The `.server` suffix keeps them out of the browser bundle: answers, justifications and examiner fact sheets only leave the server after correction.
+- Listening and reading series are original "type examen" documents, labelled by month of publication (Série 1 — septembre 2026, …), never as real exam sessions. Writing and speaking topics reported by candidates keep their origin label; only the two FEI examples are labelled official.
+- Comprehension scores are an estimate: correct answers / 39 × 699 (the real TCF weights questions by difficulty).
 
 ## Known limits
 - Username sign-in goes through the app's server, so Supabase's per-IP sign-in rate limit applies to the server's address: raise it in *Auth → Rate Limits* as traffic grows. Email and Google sign-in go straight from the browser to Supabase.
-- **Answer keys** for the reading/listening series ship to the browser; grade on the server for production.
-- Paid series content is not built yet: locked series are placeholders.
+- **Listening audio**: the 117 recorded MP3s of the beta are not in its repository, so documents are read aloud by the browser's French voices (two voices for dialogues). Host the recordings and point the player at them for exam-quality audio.
+- The 2 h 47 full mock (all four tests in a row) from the beta is not ported yet; each test can be taken on its own.

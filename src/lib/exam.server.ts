@@ -32,8 +32,8 @@ export async function startExam(): Promise<Response> {
   return json({ ok: true, used: a.used + 1, allowance: a.allowance });
 }
 
-/** Returns an error response when the caller has no open exam pass, otherwise null. */
-export async function requireExamPass(): Promise<Response | null> {
+/** The student holding an open exam pass, or an error response to return as-is. */
+export async function examPassUser(): Promise<{ userId: string } | Response> {
   const id = getCookie(COOKIE);
   if (!id) return json({ error: "no_exam" }, 403);
   const user = await currentUser();
@@ -42,5 +42,16 @@ export async function requireExamPass(): Promise<Response | null> {
   if (!profile || profile.eo_exam_id !== id || !profile.eo_exam_expires || Date.parse(profile.eo_exam_expires) <= Date.now()) {
     return json({ error: "no_exam" }, 403);
   }
-  return null;
+  return { userId: user.id };
+}
+
+/** Returns an error response when the caller has no open exam pass, otherwise null. */
+export async function requireExamPass(): Promise<Response | null> {
+  const r = await examPassUser();
+  return r instanceof Response ? r : null;
+}
+
+/** Ends the pass once the simulation has been graded, so one pass gives one graded attempt. */
+export async function closeExamPass(userId: string): Promise<void> {
+  await db().from("profiles").update({ eo_exam_id: null, eo_exam_expires: null }).eq("id", userId);
 }

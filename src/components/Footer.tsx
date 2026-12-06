@@ -16,7 +16,10 @@ export default function Footer() {
           <ul className="space-y-2 text-muted">
             <li><Link to="/entrainement/$epreuve" params={{ epreuve: "comprehension-ecrite" }} className="hover:text-cream">Compréhension écrite</Link></li>
             <li><Link to="/entrainement/$epreuve" params={{ epreuve: "comprehension-orale" }} className="hover:text-cream">Compréhension orale</Link></li>
+            <li><Link to="/expression-ecrite" className="hover:text-cream">Expression écrite</Link></li>
+            <li><Link to="/expression-orale" className="hover:text-cream">Expression orale</Link></li>
             <li><Link to="/" hash="nclc" className="hover:text-cream">Calculateur NCLC</Link></li>
+            <li><Link to="/guide-algerie" className="hover:text-cream">Passer le TCF en Algérie</Link></li>
           </ul>
         </div>
         <div className="space-y-3">

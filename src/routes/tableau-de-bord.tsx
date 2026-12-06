@@ -1,14 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EPREUVES, type Epreuve } from "@/lib/content";
-import { cefrLevel, nclc, nclcLabel, SKILL_LABELS, SKILL_MAX, type Skill } from "@/lib/scoring";
+import { cefrLevel, levelFor, nclc, nclcLabel, SKILL_LABELS, SKILL_MAX } from "@/lib/scoring";
 import { formatDzd, PLAN_LABEL } from "@/lib/plans";
 import { eoRemaining, signInHref, useAttempts, useHydrated, useSession } from "@/lib/store";
 
-/** CEFR band for any skill (speaking is scored /20). */
-function level(skill: Skill, score: number) {
-  if (skill === "ee" || skill === "eo") return score >= 16 ? "C2" : score >= 14 ? "C1" : score >= 10 ? "B2" : score >= 6 ? "B1" : score >= 4 ? "A2" : "A1";
-  return cefrLevel(score);
-}
+const level = levelFor;
 
 export const Route = createFileRoute("/tableau-de-bord")({
   head: () => ({ meta: [{ title: "Tableau de bord — TCFreussi" }] }),
@@ -93,12 +89,12 @@ function Dashboard() {
                       {best ?? "0"}
                       <span className="text-xl text-muted">/699</span>
                     </p>
-                    <p className="mt-1 text-sm text-muted">Meilleur score</p>
+                    <p className="mt-1 text-sm text-muted">Meilleur score (estimation)</p>
                   </div>
                   {best !== null && (
                     <div className="flex flex-col items-end gap-2">
-                      <span className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-white">{nclcLabel(nclc(info.skill, best))}</span>
                       <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold">{cefrLevel(best)}</span>
+                      <span className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-white">{nclcLabel(nclc(info.skill, best))}</span>
                     </div>
                   )}
                 </div>
@@ -119,41 +115,50 @@ function Dashboard() {
               </div>
             );
           })}
-          {(() => {
-            const mine = attempts.filter((a) => a.skill === "eo");
+          {(["ee", "eo"] as const).map((skill) => {
+            const mine = attempts.filter((a) => a.skill === skill);
             const best = mine.length ? Math.max(...mine.map((a) => a.score)) : null;
-            const left = Math.max(0, eoRemaining(user));
+            const left = eoRemaining(user);
             return (
-              <div className="card p-8 md:col-span-2">
+              <div key={skill} className="card p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <p className="text-sm text-muted">{SKILL_LABELS.eo} · examinatrice IA</p>
+                    <p className="text-sm text-muted">
+                      {SKILL_LABELS[skill]} · {skill === "eo" ? "examinatrice IA" : "correction IA"}
+                    </p>
                     <p className="mt-2 font-head text-5xl font-semibold">
                       {best ?? "0"}
                       <span className="text-xl text-muted">/20</span>
                     </p>
-                    <p className="mt-1 text-sm text-muted">Meilleure note · {left} simulation(s) restante(s)</p>
+                    <p className="mt-1 text-sm text-muted">
+                      Meilleure note ·{" "}
+                      {skill === "eo"
+                        ? `${left} simulation(s) restante(s)`
+                        : user.eeFreeLeft === null
+                          ? "corrections incluses dans votre forfait"
+                          : `${user.eeFreeLeft} correction(s) gratuite(s)`}
+                    </p>
                   </div>
                   {best !== null && (
                     <div className="flex flex-col items-end gap-2">
-                      <span className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-white">{nclcLabel(nclc("eo", best))}</span>
-                      <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold">{level("eo", best)}</span>
+                      <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold">{level(skill, best)}</span>
+                      <span className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-white">{nclcLabel(nclc(skill, best))}</span>
                     </div>
                   )}
                 </div>
-                <Link to="/expression-orale" className="btn btn-coral mt-6">
-                  {mine.length ? "Nouvelle simulation" : "Passer l'oral"}
+                <Link to={skill === "eo" ? "/expression-orale" : "/expression-ecrite"} className="btn btn-coral mt-6">
+                  {skill === "eo" ? (mine.length ? "Nouvelle simulation" : "Passer l'oral") : mine.length ? "Nouvelle combinaison" : "Écrire un texte"}
                 </Link>
               </div>
             );
-          })()}
+          })}
         </div>
 
         <h2 className="mt-16 text-3xl font-semibold">Historique</h2>
         {attempts.length === 0 ? (
           <p className="mt-4 text-muted">
             Aucune tentative pour l&apos;instant.{" "}
-            <Link to="/entrainement/$epreuve/$serie" params={{ epreuve: "comprehension-ecrite", serie: "serie-1" }} className="text-coral underline">
+            <Link to="/entrainement/$epreuve/$serie" params={{ epreuve: "comprehension-ecrite", serie: "septembre-2026" }} className="text-coral underline">
               Faites votre première série
             </Link>
             .
@@ -184,7 +189,7 @@ function Dashboard() {
                     <td>
                       {level(a.skill, a.score)} · {nclcLabel(nclc(a.skill, a.score))}
                     </td>
-                    <td>{a.skill === "eo" ? "—" : `${a.correct}/${a.total}`}</td>
+                    <td>{a.skill === "eo" || a.skill === "ee" ? "—" : `${a.correct}/${a.total}`}</td>
                   </tr>
                 ))}
               </tbody>

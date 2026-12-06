@@ -1,21 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar, { type AvatarState } from "./Avatar";
-import {
-  closingLine,
-  EXAMINER_NAME,
-  openingLine,
-  pick,
-  SCENARIOS,
-  TASKS,
-  TOPICS,
-  type Line,
-  type Scenario,
-  type TaskId,
-} from "@/lib/eo/content";
+import { closingLine, EXAMINER_NAME, openingLine, pick, TASKS, type Line, type TaskId } from "@/lib/eo/content";
+import type { PublicTask2, PublicTask3 } from "@/lib/content";
 import { browserSttAvailable, Listener, Speaker, unlockAudio, type ListenMode } from "@/lib/eo/voice.client";
 import { nclc, nclcLabel } from "@/lib/scoring";
-import { eoRemaining, refreshUser, saveAttempt, signInHref, useUser } from "@/lib/store";
+import { attemptSaved, eoRemaining, refreshUser, signInHref, useUser } from "@/lib/store";
 
 type Phase = "setup" | "brief" | "live" | "evaluating" | "result" | "error";
 type Live = "speaking" | "listening" | "thinking" | "typing";
@@ -32,6 +22,8 @@ interface Evaluation {
 
 interface Transcript {
   task: TaskId;
+  /** Task 2 situation id or task 3 topic id from the content bank. */
+  ref: string;
   context: string;
   lines: Line[];
 }
@@ -95,8 +87,19 @@ export default function Examiner() {
   const deadline = useRef(0);
   const finishAnswer = useRef<((text?: string) => void) | null>(null);
   const prepDone = useRef<(() => void) | null>(null);
-  const session = useRef<{ scenario: Scenario; topic: string }>({ scenario: SCENARIOS[0], topic: TOPICS[0] });
+  const [topics, setTopics] = useState<{ task2: PublicTask2[]; task3: PublicTask3[] } | null>(null);
+  const [choice2, setChoice2] = useState("");
+  const [choice3, setChoice3] = useState("");
+  const session = useRef<{ t2: PublicTask2 | null; t3: PublicTask3 | null }>({ t2: null, t3: null });
   const startedAt = useRef(0);
+
+  // Task 2 situations and task 3 topics
+  useEffect(() => {
+    fetch("/api/eo/topics")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setTopics)
+      .catch(() => setTopics({ task2: [], task3: [] }));
+  }, []);
 
   // Capabilities
   useEffect(() => {
@@ -205,19 +208,17 @@ export default function Examiner() {
   const runTask = useCallback(
     async (task: TaskId): Promise<Transcript> => {
       const spec = TASKS[task - 1];
-      const { scenario, topic } = session.current;
-      const context =
-        task === 1
-          ? "Entretien dirigé : questions sur la vie du candidat."
-          : task === 2
-            ? `Rôle de l'examinatrice : ${scenario.role}. Situation présentée au candidat : ${scenario.situation}`
-            : `Sujet présenté au candidat : ${topic}`;
-      const t: Transcript = { task, context, lines: [] };
+      const { t2, t3 } = session.current;
+      const situation = t2?.situation ?? "";
+      const topic = t3?.topic ?? "";
+      const ref = task === 2 ? (t2?.id ?? "") : task === 3 ? (t3?.id ?? "") : "";
+      const context = task === 1 ? "Entretien dirigé." : task === 2 ? situation : topic;
+      const t: Transcript = { task, ref, context, lines: [] };
       deadline.current = Date.now() + spec.talkSec * 1000;
       setTimeLeft(spec.talkSec);
       setPhase("live");
 
-      await say(openingLine(task, scenario, topic), t.lines);
+      await say(openingLine(task, situation, topic), t.lines);
       let turn = 0;
       while (alive.current && !timeUp()) {
         const answer = await captureAnswer();
@@ -266,7 +267,12 @@ export default function Examiner() {
       setError("Impossible d'accéder au micro. Autorisez le micro dans votre navigateur, ou choisissez la saisie au clavier.");
       return;
     }
-    session.current = { scenario: pick(SCENARIOS), topic: pick(TOPICS) };
+    const t2s = topics?.task2 ?? [];
+    const t3s = topics?.task3 ?? [];
+    session.current = {
+      t2: t2s.find((t) => t.id === choice2) ?? (t2s.length ? pick(t2s) : null),
+      t3: t3s.find((t) => t.id === choice3) ?? (t3s.length ? pick(t3s) : null),
+    };
     startedAt.current = Date.now();
     setTranscripts([]);
     const done: Transcript[] = [];
@@ -323,27 +329,13 @@ export default function Examiner() {
     const res = await fetch("/api/eo/evaluate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ transcripts: done }),
+      body: JSON.stringify({ transcripts: done, durationSec: Math.round((Date.now() - startedAt.current) / 1000) }),
     });
     if (!res.ok) throw new Error(`evaluate ${res.status}`);
     const ev = (await res.json()) as Evaluation;
     setEvaluation(ev);
     setPhase("result");
-    if (user) {
-      saveAttempt({
-        id: crypto.randomUUID(),
-        skill: "eo",
-        epreuve: "expression-orale",
-        series: "simulation",
-        seriesTitle: "Simulation IA",
-        score: ev.note_globale,
-        correct: ev.note_globale,
-        total: 20,
-        durationSec: Math.round((Date.now() - startedAt.current) / 1000),
-        date: new Date().toISOString(),
-        answers: [],
-      });
-    }
+    if ((ev as Evaluation & { saved?: boolean }).saved) attemptSaved();
   }
 
   const avatarState: AvatarState =
@@ -382,6 +374,36 @@ export default function Examiner() {
               le déroulé avec des questions préenregistrées, sans note finale.
             </p>
           )}
+
+          <div className="mt-6 grid gap-4">
+            <label className="block">
+              <span className="text-sm font-bold uppercase tracking-wide text-muted">Tâche 2 · situation ({topics?.task2.length ?? "…"})</span>
+              <select value={choice2} onChange={(e) => setChoice2(e.target.value)} className="mt-2 w-full rounded-[14px] border border-white/15 bg-raised-2 px-4 py-3 text-cream">
+                <option value="">Au hasard</option>
+                {topics?.task2.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.origin.replace(/^Sujet rapporté par des candidats — /, "")} · {t.situation.slice(0, 90)}
+                    {t.situation.length > 90 ? "…" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-sm font-bold uppercase tracking-wide text-muted">Tâche 3 · sujet ({topics?.task3.length ?? "…"})</span>
+              <select value={choice3} onChange={(e) => setChoice3(e.target.value)} className="mt-2 w-full rounded-[14px] border border-white/15 bg-raised-2 px-4 py-3 text-cream">
+                <option value="">Au hasard</option>
+                {topics?.task3.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.origin.replace(/^Sujet rapporté par des candidats — /, "")} · {t.topic}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="text-xs text-dim">
+              Sujets rapportés par des candidats après de vraies sessions (la formulation peut différer légèrement) : ce ne sont pas des sujets officiels. Seuls les
+              exemples marqués « Exemple officiel » sont publiés par France Éducation international.
+            </p>
+          </div>
 
           <div className="mt-6 space-y-3">
             <p className="text-sm font-bold uppercase tracking-wide text-muted">Vos réponses</p>
@@ -567,7 +589,7 @@ export default function Examiner() {
   }
 
   // ── Brief / Live / Evaluating ──
-  const scenario = session.current.scenario;
+  const { t2: task2, t3: task3 } = session.current;
   return (
     <div className="mx-auto max-w-[1300px] px-4 py-8 sm:px-10">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -615,14 +637,18 @@ export default function Examiner() {
             {spec.id === 2 && (
               <div className="mt-5 rounded-[14px] bg-cream p-5 text-ink">
                 <p className="text-sm font-bold uppercase tracking-wide text-dim">Situation</p>
-                <p className="mt-2 text-lg font-semibold">{scenario.situation}</p>
-                <p className="mt-3 text-sm text-dim">Idées : {scenario.hints.join(" · ")}</p>
+                <p className="mt-2 text-lg font-semibold">{task2?.situation}</p>
+                <p className="mt-3 text-sm text-dim">
+                  {task2?.candidateRole} {task2?.examinerRole}
+                </p>
+                <p className="mt-2 text-xs text-dim">{task2?.origin}</p>
               </div>
             )}
             {spec.id === 3 && phase === "live" && (
               <div className="mt-5 rounded-[14px] bg-cream p-5 text-ink">
                 <p className="text-sm font-bold uppercase tracking-wide text-dim">Sujet</p>
-                <p className="mt-2 text-xl font-semibold">{session.current.topic}</p>
+                <p className="mt-2 text-xl font-semibold">{task3?.topic}</p>
+                <p className="mt-2 text-xs text-dim">{task3?.origin}</p>
               </div>
             )}
           </div>

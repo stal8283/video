@@ -26,6 +26,7 @@ export interface User {
   plan: PlanId;
   planExpires: string | null;
   eo: { used: number; allowance: number };
+  eeFreeLeft: number | null;
   payments: Payment[];
   admin: boolean;
   createdAt: string;
@@ -43,6 +44,7 @@ export interface Attempt {
   durationSec: number;
   date: string;
   answers: (number | null)[];
+  detail: unknown;
 }
 
 // ── Tiny external store ──
@@ -125,6 +127,7 @@ type AttemptRow = {
   total: number;
   duration_sec: number;
   answers: (number | null)[];
+  detail: unknown;
   created_at: string;
 };
 
@@ -145,6 +148,7 @@ export async function refreshAttempts() {
       durationSec: a.duration_sec,
       date: a.created_at,
       answers: a.answers,
+      detail: a.detail,
     })),
   );
 }
@@ -153,16 +157,9 @@ export function useAttempts(): Attempt[] {
   return useSyncExternalStore(attempts.subscribe, attempts.get, () => EMPTY);
 }
 
-/** Saves a finished test to the student's history. Shows it immediately, then syncs. */
-export async function saveAttempt(a: Attempt): Promise<boolean> {
-  attempts.set([a, ...attempts.get()]);
-  const r = await fetch("/api/attempts", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(a),
-  }).catch(() => null);
-  if (r?.ok) void refreshAttempts();
-  return !!r?.ok;
+/** Re-reads the history after the server saved a new attempt. */
+export function attemptSaved() {
+  void refreshAttempts();
 }
 
 export function useHydrated(): boolean {

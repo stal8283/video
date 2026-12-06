@@ -1,13 +1,5 @@
-// TCF Canada scoring for the multiple-choice tests (CE / CO).
-// 39 questions of increasing difficulty, weighted so the maximum is 699.
-export const QUESTION_WEIGHTS: number[] = [
-  ...Array(4).fill(3), // A1   q1–4
-  ...Array(6).fill(9), // A2   q5–10
-  ...Array(9).fill(15), // B1  q11–19
-  ...Array(10).fill(21), // B2 q20–29
-  ...Array(6).fill(26), // C1  q30–35
-  ...Array(4).fill(33), // C2  q36–39
-];
+// TCF Canada scoring shared by the server routes and the pages.
+// The CEFR grid is France Éducation international's; the NCLC bands are IRCC's equivalence tables.
 
 export const MAX_SCORE = 699;
 
@@ -20,36 +12,42 @@ export const SKILL_LABELS: Record<Skill, string> = {
   eo: "Expression orale",
 };
 
-/** Level band of question i (0-based) in a 39-question series. */
-export function questionLevel(i: number): string {
-  if (i < 4) return "A1";
-  if (i < 10) return "A2";
-  if (i < 19) return "B1";
-  if (i < 29) return "B2";
-  if (i < 35) return "C1";
-  return "C2";
-}
+export const SKILL_MAX: Record<Skill, number> = { ce: 699, co: 699, ee: 20, eo: 20 };
 
 /**
- * Score a series. Full 39-question series use the official weight table.
- * Shorter demo series are scaled proportionally to /699 so results stay comparable.
+ * Practice estimate on the /699 scale: share of correct answers × 699. The real TCF score is
+ * weighted by question difficulty, so results are always shown as an estimate.
  */
-export function scoreSeries(correct: boolean[]): number {
-  if (correct.length === QUESTION_WEIGHTS.length) {
-    return correct.reduce((s, ok, i) => s + (ok ? QUESTION_WEIGHTS[i] : 0), 0);
-  }
-  if (correct.length === 0) return 0;
-  return Math.round((correct.filter(Boolean).length / correct.length) * MAX_SCORE);
+export function estimate699(correct: number, total: number): number {
+  if (total <= 0) return 0;
+  return Math.round((correct / total) * MAX_SCORE);
 }
 
-export function cefrLevel(score: number): string {
-  if (score >= 600) return "C2";
-  if (score >= 500) return "C1";
-  if (score >= 400) return "B2";
-  if (score >= 300) return "B1";
-  if (score >= 200) return "A2";
-  if (score >= 100) return "A1";
-  return "< A1";
+/** CEFR level for a comprehension score /699 (FEI grid). */
+export function cefrLevel(score699: number): string {
+  if (score699 >= 600) return "C2";
+  if (score699 >= 500) return "C1";
+  if (score699 >= 400) return "B2";
+  if (score699 >= 300) return "B1";
+  if (score699 >= 200) return "A2";
+  if (score699 >= 100) return "A1";
+  return "A1 non atteint";
+}
+
+/** CEFR level for a writing or speaking mark /20 (FEI grid). */
+export function cefrFor20(score20: number): string {
+  if (score20 >= 18) return "C2";
+  if (score20 >= 14) return "C1";
+  if (score20 >= 10) return "B2";
+  if (score20 >= 6) return "B1";
+  if (score20 >= 2) return "A2";
+  if (score20 >= 1) return "A1";
+  return "A1 non atteint";
+}
+
+/** CEFR level for any skill. */
+export function levelFor(skill: Skill, score: number): string {
+  return skill === "ee" || skill === "eo" ? cefrFor20(score) : cefrLevel(score);
 }
 
 // NCLC equivalence tables (IRCC, TCF Canada). [minScore, nclc], descending.
@@ -72,4 +70,6 @@ export function nclcLabel(level: number): string {
   return `NCLC ${level}`;
 }
 
-export const SKILL_MAX: Record<Skill, number> = { ce: 699, co: 699, ee: 20, eo: 20 };
+export function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
