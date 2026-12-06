@@ -1,4 +1,3 @@
-"use client";
 // Demo persistence in localStorage. Swap for a real backend (DB + auth provider) in production.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Skill } from "@/lib/scoring";

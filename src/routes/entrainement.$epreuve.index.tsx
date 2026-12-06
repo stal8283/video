@@ -1,14 +1,16 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { EPREUVES, isEpreuve, LOCKED_COUNT, SERIES } from "@/lib/content";
 
-export function generateStaticParams() {
-  return Object.keys(EPREUVES).map((epreuve) => ({ epreuve }));
-}
+export const Route = createFileRoute("/entrainement/$epreuve/")({
+  loader: ({ params }) => {
+    if (!isEpreuve(params.epreuve)) throw notFound();
+    return { epreuve: params.epreuve };
+  },
+  component: EpreuvePage,
+});
 
-export default async function EpreuvePage({ params }: { params: Promise<{ epreuve: string }> }) {
-  const { epreuve } = await params;
-  if (!isEpreuve(epreuve)) notFound();
+function EpreuvePage() {
+  const { epreuve } = Route.useLoaderData();
   const info = EPREUVES[epreuve];
   const series = SERIES[epreuve];
   const firstLocked = series.length + 1;
@@ -29,7 +31,7 @@ export default async function EpreuvePage({ params }: { params: Promise<{ epreuv
             {series.map((s) => (
               <Link
                 key={s.slug}
-                href={`/entrainement/${epreuve}/${s.slug}`}
+                to="/entrainement/$epreuve/$serie" params={{ epreuve, serie: s.slug }}
                 className="flex min-h-[180px] flex-col justify-between rounded-[20px] bg-ink p-7 text-cream hover:ring-2 hover:ring-coral"
               >
                 <div className="flex items-center justify-between">
@@ -47,7 +49,7 @@ export default async function EpreuvePage({ params }: { params: Promise<{ epreuv
             {Array.from({ length: LOCKED_COUNT[epreuve] }, (_, i) => (
               <Link
                 key={i}
-                href="/tarifs"
+                to="/tarifs"
                 className="flex min-h-[180px] flex-col justify-between rounded-[20px] border border-ink/10 bg-white/60 p-7 hover:border-coral"
               >
                 <span className="text-sm text-dim">Accès forfait</span>

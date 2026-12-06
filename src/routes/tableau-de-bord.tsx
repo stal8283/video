@@ -1,12 +1,13 @@
-"use client";
-import Link from "next/link";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { EPREUVES, type Epreuve } from "@/lib/content";
 import { cefrLevel, nclc, nclcLabel, SKILL_LABELS } from "@/lib/scoring";
 import { useAttempts, useHydrated, useUser } from "@/lib/store";
 
 const PLAN_LABEL = { gratuit: "Gratuit", essentiel: "Essentiel", intensif: "Intensif", premium: "Premium" } as const;
 
-export default function Dashboard() {
+export const Route = createFileRoute("/tableau-de-bord")({ component: Dashboard });
+
+function Dashboard() {
   const hydrated = useHydrated();
   const user = useUser();
   const attempts = useAttempts();
@@ -19,7 +20,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-4xl font-semibold">Votre tableau de bord</h1>
           <p className="mt-4 text-muted">Connectez-vous pour enregistrer vos résultats et suivre votre progression.</p>
-          <Link href="/connexion" className="btn btn-coral mt-8">
+          <Link to="/connexion" className="btn btn-coral mt-8">
             Se connecter
           </Link>
         </div>
@@ -45,7 +46,7 @@ export default function Dashboard() {
               {active && <span className="ml-2 text-sm font-normal text-muted">jusqu&apos;au {expires!.toLocaleDateString("fr-CA")}</span>}
             </p>
             {!active && (
-              <Link href="/tarifs" className="text-sm font-semibold text-coral underline">
+              <Link to="/tarifs" className="text-sm font-semibold text-coral underline">
                 Débloquer toutes les séries
               </Link>
             )}
@@ -90,7 +91,7 @@ export default function Dashboard() {
                   {mine.length} tentative{mine.length > 1 ? "s" : ""}
                   {last && ` · dernière : ${last.score}/699 (${last.seriesTitle})`}
                 </p>
-                <Link href={`/entrainement/${ep}`} className="btn btn-ghost mt-6">
+                <Link to="/entrainement/$epreuve" params={{ epreuve: ep }} className="btn btn-ghost mt-6">
                   {mine.length ? "Continuer" : "Commencer"}
                 </Link>
               </div>
@@ -102,7 +103,7 @@ export default function Dashboard() {
         {attempts.length === 0 ? (
           <p className="mt-4 text-muted">
             Aucune tentative pour l&apos;instant.{" "}
-            <Link href="/entrainement/comprehension-ecrite/serie-1" className="text-coral underline">
+            <Link to="/entrainement/$epreuve/$serie" params={{ epreuve: "comprehension-ecrite", serie: "serie-1" }} className="text-coral underline">
               Faites votre première série
             </Link>
             .

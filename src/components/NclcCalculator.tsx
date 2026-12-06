@@ -1,4 +1,3 @@
-"use client";
 import { useState } from "react";
 import { cefrLevel, nclc, nclcLabel, SKILL_LABELS, SKILL_MAX, type Skill } from "@/lib/scoring";
 

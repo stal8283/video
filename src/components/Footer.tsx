@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import Logo from "./Logo";
 
 export default function Footer() {
@@ -14,17 +14,17 @@ export default function Footer() {
         <div className="space-y-3">
           <p className="eyebrow">S&apos;entraîner</p>
           <ul className="space-y-2 text-muted">
-            <li><Link href="/entrainement/comprehension-ecrite" className="hover:text-cream">Compréhension écrite</Link></li>
-            <li><Link href="/entrainement/comprehension-orale" className="hover:text-cream">Compréhension orale</Link></li>
-            <li><Link href="/#nclc" className="hover:text-cream">Calculateur NCLC</Link></li>
+            <li><Link to="/entrainement/$epreuve" params={{ epreuve: "comprehension-ecrite" }} className="hover:text-cream">Compréhension écrite</Link></li>
+            <li><Link to="/entrainement/$epreuve" params={{ epreuve: "comprehension-orale" }} className="hover:text-cream">Compréhension orale</Link></li>
+            <li><Link to="/" hash="nclc" className="hover:text-cream">Calculateur NCLC</Link></li>
           </ul>
         </div>
         <div className="space-y-3">
           <p className="eyebrow">Compte</p>
           <ul className="space-y-2 text-muted">
-            <li><Link href="/tarifs" className="hover:text-cream">Tarifs</Link></li>
-            <li><Link href="/connexion" className="hover:text-cream">Connexion</Link></li>
-            <li><Link href="/tableau-de-bord" className="hover:text-cream">Tableau de bord</Link></li>
+            <li><Link to="/tarifs" className="hover:text-cream">Tarifs</Link></li>
+            <li><Link to="/connexion" className="hover:text-cream">Connexion</Link></li>
+            <li><Link to="/tableau-de-bord" className="hover:text-cream">Tableau de bord</Link></li>
           </ul>
         </div>
       </div>

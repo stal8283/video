@@ -1,8 +1,12 @@
+import { createFileRoute } from "@tanstack/react-router";
 import PricingCards from "@/components/PricingCards";
 
-export const metadata = { title: "Tarifs | TCFreussi" };
+export const Route = createFileRoute("/tarifs")({
+  head: () => ({ meta: [{ title: "Tarifs | TCFreussi" }] }),
+  component: TarifsPage,
+});
 
-export default function TarifsPage() {
+function TarifsPage() {
   return (
     <section className="hero-glow">
       <div className="mx-auto max-w-[1500px] px-4 py-20 sm:px-10">

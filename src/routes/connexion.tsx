@@ -1,11 +1,17 @@
-"use client";
-import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { signIn } from "@/lib/store";
 
+export const Route = createFileRoute("/connexion")({
+  validateSearch: (search: Record<string, unknown>): { next?: string } => ({
+    next: typeof search.next === "string" ? search.next : undefined,
+  }),
+  component: ConnexionPage,
+});
+
 function LoginForm() {
-  const router = useRouter();
-  const next = useSearchParams().get("next") || "/tableau-de-bord";
+  const navigate = useNavigate();
+  const next = Route.useSearch().next || "/tableau-de-bord";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
 
@@ -13,7 +19,7 @@ function LoginForm() {
     e.preventDefault();
     // Demo sign-in: stores the profile locally. Replace with Clerk / Auth.js in production.
     signIn({ name: name.trim() || email.split("@")[0], email: email.trim(), plan: "gratuit" });
-    router.push(next.startsWith("/") ? next : "/tableau-de-bord");
+    navigate({ href: next.startsWith("/") && !next.startsWith("//") ? next : "/tableau-de-bord" });
   }
 
   return (
@@ -46,12 +52,10 @@ function LoginForm() {
   );
 }
 
-export default function ConnexionPage() {
+function ConnexionPage() {
   return (
     <section className="hero-glow grid min-h-[70vh] place-items-center px-4 py-20">
-      <Suspense>
-        <LoginForm />
-      </Suspense>
+      <LoginForm />
     </section>
   );
 }

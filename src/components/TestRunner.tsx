@@ -1,5 +1,4 @@
-"use client";
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Series } from "@/lib/content/types";
 import { cefrLevel, MAX_SCORE, nclc, nclcLabel, questionLevel, scoreSeries } from "@/lib/scoring";
@@ -137,7 +136,7 @@ export default function TestRunner({ series, epreuve }: { series: Series; epreuv
           {!user && (
             <p className="rounded-[14px] bg-deep/60 p-4 text-base">
               Vous n&apos;êtes pas connecté : votre résultat ne sera pas enregistré.{" "}
-              <Link href={`/connexion?next=/entrainement/${epreuve}/${series.slug}`} className="font-semibold text-coral underline">
+              <Link to="/connexion" search={{ next: `/entrainement/${epreuve}/${series.slug}` }} className="font-semibold text-coral underline">
                 Se connecter
               </Link>
             </p>
@@ -199,10 +198,10 @@ export default function TestRunner({ series, epreuve }: { series: Series; epreuv
                 ))}
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={`/entrainement/${epreuve}`} className="btn btn-ghost">
+              <Link to="/entrainement/$epreuve" params={{ epreuve }} className="btn btn-ghost">
                 Autres séries
               </Link>
-              <Link href="/tableau-de-bord" className="btn btn-coral">
+              <Link to="/tableau-de-bord" className="btn btn-coral">
                 Tableau de bord
               </Link>
             </div>

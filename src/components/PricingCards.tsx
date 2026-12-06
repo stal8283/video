@@ -1,6 +1,4 @@
-"use client";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { setPlan, useUser, type User } from "@/lib/store";
 
 export const PLANS: {
@@ -41,13 +39,13 @@ export const PLANS: {
 
 export default function PricingCards() {
   const user = useUser();
-  const router = useRouter();
+  const navigate = useNavigate();
 
   function choose(plan: (typeof PLANS)[number]) {
-    if (!user) return router.push(`/connexion?next=/tarifs`);
+    if (!user) return navigate({ to: "/connexion", search: { next: "/tarifs" } });
     // Demo only: activates the plan locally. Replace with a Stripe Checkout session.
     setPlan(plan.id, plan.days);
-    router.push("/tableau-de-bord");
+    navigate({ to: "/tableau-de-bord" });
   }
 
   return (
@@ -77,7 +75,7 @@ export default function PricingCards() {
         </div>
       ))}
       <p className="text-center text-sm text-muted lg:col-span-3">
-        Pas encore prêt ? La Série 1 de chaque épreuve est <Link href="/entrainement/comprehension-ecrite" className="text-coral underline">gratuite</Link>.
+        Pas encore prêt ? La Série 1 de chaque épreuve est <Link to="/entrainement/$epreuve" params={{ epreuve: "comprehension-ecrite" }} className="text-coral underline">gratuite</Link>.
       </p>
     </div>
   );

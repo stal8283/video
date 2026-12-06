@@ -1,8 +1,8 @@
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 
 export default function Logo({ dark = false }: { dark?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="TCFreussi, accueil">
+    <Link to="/" className="flex items-center gap-2.5" aria-label="TCFreussi, accueil">
       <span
         className={`relative grid h-10 w-10 place-items-center rounded-[10px] font-head text-[20px] font-bold ${
           dark ? "bg-ink text-cream" : "bg-cream text-ink"

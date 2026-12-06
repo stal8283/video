@@ -12,8 +12,8 @@
   --color-deep: #3b140a;
   --color-ink: #111215;
   --color-ok: #3fbf7f;
-  --font-head: var(--font-sora), sans-serif;
-  --font-body: var(--font-manrope), system-ui, sans-serif;
+  --font-head: "Sora", sans-serif;
+  --font-body: "Manrope", system-ui, sans-serif;
 }
 
 html {

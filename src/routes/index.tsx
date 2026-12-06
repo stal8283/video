@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import NclcCalculator from "@/components/NclcCalculator";
 import PricingCards from "@/components/PricingCards";
 
@@ -6,7 +6,7 @@ const EPREUVES = [
   { title: "Compréhension écrite", meta: "39 questions · 60 min", href: "/entrainement/comprehension-ecrite", ready: true },
   { title: "Compréhension orale", meta: "39 questions · 35 min", href: "/entrainement/comprehension-orale", ready: true },
   { title: "Expression écrite", meta: "3 tâches · 60 min", href: "#", ready: false },
-  { title: "Expression orale", meta: "3 tâches · 12 min", href: "#", ready: false },
+  { title: "Expression orale", meta: "3 tâches · 12 min · examinateur IA", href: "/expression-orale", ready: true },
 ];
 
 const FEATURES = [
@@ -18,7 +18,9 @@ const FEATURES = [
   { t: "Accès 24 h/24", d: "Sur ordinateur, tablette ou téléphone, à votre rythme." },
 ];
 
-export default function Home() {
+export const Route = createFileRoute("/")({ component: Home });
+
+function Home() {
   return (
     <>
       {/* Hero */}
@@ -38,10 +40,10 @@ export default function Home() {
               immédiate. Sachez exactement où vous en êtes avant le vrai test.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-6">
-              <Link href="/entrainement/comprehension-ecrite/serie-1" className="btn btn-coral !px-10 !py-5">
+              <Link to="/entrainement/$epreuve/$serie" params={{ epreuve: "comprehension-ecrite", serie: "serie-1" }} className="btn btn-coral !px-10 !py-5">
                 Faire une série gratuite <span aria-hidden>↗</span>
               </Link>
-              <Link href="#nclc" className="font-semibold underline underline-offset-4 hover:text-coral">
+              <Link to="/" hash="nclc" className="font-semibold underline underline-offset-4 hover:text-coral">
                 Calculer mon niveau NCLC
               </Link>
             </div>
@@ -89,7 +91,7 @@ export default function Home() {
           </h2>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {EPREUVES.map((e) => (
-              <Link
+              <a
                 key={e.title}
                 href={e.href}
                 className={`group flex min-h-[220px] flex-col justify-between rounded-[20px] bg-ink p-7 text-cream ${e.ready ? "hover:ring-2 hover:ring-coral" : "pointer-events-none opacity-60"}`}
@@ -101,7 +103,7 @@ export default function Home() {
                     {e.ready ? "Commencer ↗" : "Bientôt disponible"}
                   </span>
                 </div>
-              </Link>
+              </a>
             ))}
           </div>
         </div>
