@@ -1,7 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EPREUVES, type Epreuve } from "@/lib/content";
-import { cefrLevel, nclc, nclcLabel, SKILL_LABELS } from "@/lib/scoring";
-import { useAttempts, useHydrated, useUser } from "@/lib/store";
+import { cefrLevel, nclc, nclcLabel, SKILL_LABELS, SKILL_MAX, type Skill } from "@/lib/scoring";
+import { eoRemaining, useAttempts, useHydrated, useUser } from "@/lib/store";
+
+/** CEFR band for any skill (speaking is scored /20). */
+function level(skill: Skill, score: number) {
+  if (skill === "ee" || skill === "eo") return score >= 16 ? "C2" : score >= 14 ? "C1" : score >= 10 ? "B2" : score >= 6 ? "B1" : score >= 4 ? "A2" : "A1";
+  return cefrLevel(score);
+}
 
 const PLAN_LABEL = { gratuit: "Gratuit", essentiel: "Essentiel", intensif: "Intensif", premium: "Premium" } as const;
 
@@ -97,6 +103,34 @@ function Dashboard() {
               </div>
             );
           })}
+          {(() => {
+            const mine = attempts.filter((a) => a.skill === "eo");
+            const best = mine.length ? Math.max(...mine.map((a) => a.score)) : null;
+            const left = Math.max(0, eoRemaining(user, attempts));
+            return (
+              <div className="card p-8 md:col-span-2">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p className="text-sm text-muted">{SKILL_LABELS.eo} · examinatrice IA</p>
+                    <p className="mt-2 font-head text-5xl font-semibold">
+                      {best ?? "0"}
+                      <span className="text-xl text-muted">/20</span>
+                    </p>
+                    <p className="mt-1 text-sm text-muted">Meilleure note · {left} simulation(s) restante(s)</p>
+                  </div>
+                  {best !== null && (
+                    <div className="flex flex-col items-end gap-2">
+                      <span className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-white">{nclcLabel(nclc("eo", best))}</span>
+                      <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold">{level("eo", best)}</span>
+                    </div>
+                  )}
+                </div>
+                <Link to="/expression-orale" className="btn btn-coral mt-6">
+                  {mine.length ? "Nouvelle simulation" : "Passer l'oral"}
+                </Link>
+              </div>
+            );
+          })()}
         </div>
 
         <h2 className="mt-16 text-3xl font-semibold">Historique</h2>
@@ -127,13 +161,14 @@ function Dashboard() {
                     <td className="py-3">{new Date(a.date).toLocaleDateString("fr-CA")}</td>
                     <td>{SKILL_LABELS[a.skill]}</td>
                     <td>{a.seriesTitle}</td>
-                    <td className="font-semibold">{a.score}</td>
-                    <td>
-                      {cefrLevel(a.score)} · {nclcLabel(nclc(a.skill, a.score))}
+                    <td className="font-semibold">
+                      {a.score}
+                      <span className="text-muted">/{SKILL_MAX[a.skill]}</span>
                     </td>
                     <td>
-                      {a.correct}/{a.total}
+                      {level(a.skill, a.score)} · {nclcLabel(nclc(a.skill, a.score))}
                     </td>
+                    <td>{a.skill === "eo" ? "—" : `${a.correct}/${a.total}`}</td>
                   </tr>
                 ))}
               </tbody>

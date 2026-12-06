@@ -1,47 +1,57 @@
 # TCFreussi
 
-Preparation platform for the **TCF Canada** (Test de connaissance du français): timed practice series in real exam conditions, weighted score out of 699, CEFR level and NCLC (Canadian Language Benchmarks) conversion, progress dashboard.
+Preparation platform for the **TCF Canada**: timed practice series scored out of 699 with CEFR and NCLC conversion, an **AI speaking examiner with a talking avatar**, and a progress dashboard.
 
-Stack: Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4.
+Stack: TanStack Start (React 19, Vite) on Cloudflare Workers, hosted on **Whop** · Tailwind CSS 4 · Claude API · ElevenLabs (optional).
 
 ## Run
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build && npm start
+cp .dev.vars.example .dev.vars   # add your keys (optional, see below)
+npm run dev                      # http://localhost:3000
+npm run build && npm run preview # production build on the Workers runtime
 ```
 
-## What's in the core
+## Deploy on Whop
+
+```bash
+npm i -g @whop/cli && whop login
+whop apps init --app <app_id>           # or: whop apps deploy --app <app_id> to link this folder
+whop apps secrets set --secret ANTHROPIC_API_KEY=sk-ant-...
+whop apps secrets set --secret ELEVENLABS_API_KEY=...      # optional
+whop apps deploy
+```
+
+The `whop()` Vite plugin packs `dist/client` + `dist/server` into the archive Whop serves at `<name>.whop.site`.
+
+## Environment
+
+| Variable | Needed for | Without it |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Examiner replies and /20 grading (Claude) | Demo mode: scripted questions, no grade |
+| `ELEVENLABS_API_KEY` | Natural examiner voice and server transcription | Browser voice + browser speech recognition (Chrome, Edge, Safari) |
+| `ELEVENLABS_VOICE_ID` | Choose another ElevenLabs voice | Default premade voice |
+
+## Features
 
 | Route | What it does |
 |---|---|
-| `/` | Landing page, NCLC calculator, pricing |
-| `/entrainement/comprehension-ecrite` | Reading series list (free + locked premium placeholders) |
-| `/entrainement/comprehension-orale` | Listening series list |
-| `/entrainement/[epreuve]/[serie]` | **Test engine**: countdown timer, question grid, auto-submit at 0, detailed correction |
-| `/tableau-de-bord` | Best score / NCLC per skill, score trend, attempt history |
-| `/tarifs` | Plans (Essentiel / Intensif / Premium) |
-| `/connexion` | Sign in / sign up |
+| `/` | Landing, NCLC calculator, pricing |
+| `/entrainement/$epreuve` | Reading / listening series list |
+| `/entrainement/$epreuve/$serie` | Test engine: timer, question grid, /699 scoring, corrections |
+| `/expression-orale` | **AI speaking examiner** (3 tasks, talking avatar, /20 grade, NCLC, corrections) |
+| `/tableau-de-bord` | Best scores, NCLC per skill, history, remaining speaking sessions |
+| `/api/eo/*` | Server routes: `config`, `turn`, `evaluate` (Claude), `tts`, `stt` (ElevenLabs) |
 
-### Scoring (`src/lib/scoring.ts`)
-- 39 questions weighted by difficulty: A1 3 pts ×4, A2 9 ×6, B1 15 ×9, B2 21 ×10, C1 26 ×6, C2 33 ×4 = **699**.
-- Shorter series are scaled proportionally to /699.
-- CEFR bands (A1 100–199 … C2 600–699) and IRCC NCLC tables for CE, CO, EE and EO (/20).
+### Speaking examiner (`src/components/eo`, `src/lib/eo`)
+- Follows the TCF Canada format: Tâche 1 entretien dirigé (2 min), Tâche 2 interaction (2 min prep + 3 min 30), Tâche 3 point de vue (4 min 30).
+- The avatar's mouth is driven every frame by the real audio volume (ElevenLabs audio through a Web Audio analyser) or by word-boundary events (browser voice). It blinks, nods while listening and reacts to the microphone level.
+- A turn ends on "J'ai terminé", after 2.5 s of silence, or when the task timer runs out. Keyboard input is available for browsers without speech recognition.
+- Claude (`claude-opus-5-5`) plays the examiner at low effort for fast replies and grades at high effort with a JSON schema. Server-side refusal fallbacks are enabled.
+- Scenarios (task 2) and topics (task 3) are original and live in `src/lib/eo/content.ts`.
 
-### Content (`src/lib/content/`)
-- `ce-serie-1.ts`: a full 39-question original reading series (A1 → C2), each with an explanation.
-- `co-demo.ts`: a 10-question listening demo. Audio is read by the browser's French speech synthesis from the transcript, playable **once**, like the real exam.
-- Options are shuffled deterministically per series so correct answers spread across A–D.
-- To add a series: create a file with the same `Series` shape and add it to `SERIES` in `index.ts`. For listening, add an `audio` URL field and swap the TTS player for an `<audio>` element.
-
-## Demo shortcuts to replace before launch
-- **Auth** (`src/lib/store.ts`, `/connexion`): profile and attempts are stored in `localStorage`. Replace with Clerk or Auth.js plus a database (e.g. Postgres + Prisma).
-- **Payments** (`PricingCards.tsx`): choosing a plan activates it locally. Replace with Stripe Checkout and a webhook that sets the plan and expiry.
-- **Answer keys** ship to the browser. In production, grade on the server (route handler / server action) and gate premium series server-side.
-
-## Next steps
-- Expression écrite simulator (3 tasks, word count, AI feedback on a /20 rubric)
-- Expression orale AI examiner (speech-to-text → LLM role-play → text-to-speech, credit-metered)
-- Full mock exam and PDF level certificate
-- Monthly speaking/writing topics (CMS)
+## Before launch
+- **Accounts and payments**: sign-in, plans and the speaking allowance are still local demo stand-ins (`src/lib/store.ts`). Next step: Whop OAuth sign-in, membership checks on the server, and Whop checkout links for each plan.
+- **Protect the AI routes**: `/api/eo/turn` and `/api/eo/evaluate` only bound request sizes. Once Whop sign-in exists, require a valid membership there so the Claude key can't be used anonymously.
+- **Answer keys** for the reading/listening series ship to the browser; grade on the server for production.

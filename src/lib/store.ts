@@ -94,3 +94,11 @@ export function setPlan(plan: User["plan"], days: number) {
 export function saveAttempt(a: Attempt) {
   write(ATTEMPTS_KEY, [a, ...read<Attempt[]>(ATTEMPTS_KEY, [])].slice(0, 200));
 }
+
+/** AI speaking simulations included per plan (cumulative). Demo rule until Whop memberships are wired. */
+export const EO_ALLOWANCE: Record<User["plan"], number> = { gratuit: 1, essentiel: 3, intensif: 10, premium: 25 };
+
+export function eoRemaining(user: User | null, attempts: Attempt[]): number {
+  const allowance = EO_ALLOWANCE[user?.plan ?? "gratuit"];
+  return allowance - attempts.filter((a) => a.skill === "eo").length;
+}

@@ -16,7 +16,7 @@ export const PLANS: {
     price: "14",
     days: 7,
     tagline: "Une révision ciblée juste avant l'examen.",
-    features: ["Toutes les séries de compréhension écrite et orale", "Correction détaillée de chaque question", "Score /699 et conversion NCLC", "Accès 7 jours"],
+    features: ["Toutes les séries de compréhension écrite et orale", "Correction détaillée de chaque question", "Score /699 et conversion NCLC", "3 simulations orales avec l'examinatrice IA", "Accès 7 jours"],
   },
   {
     id: "intensif",
@@ -24,7 +24,7 @@ export const PLANS: {
     price: "29",
     days: 30,
     tagline: "Le choix le plus populaire pour progresser.",
-    features: ["Tout le pack Essentiel", "Examens blancs complets", "Suivi de progression par niveau", "Accès 30 jours"],
+    features: ["Tout le pack Essentiel", "Examens blancs complets", "Suivi de progression par niveau", "10 simulations orales avec l'examinatrice IA", "Accès 30 jours"],
     highlight: true,
   },
   {
@@ -33,7 +33,7 @@ export const PLANS: {
     price: "49",
     days: 90,
     tagline: "Pour viser le NCLC 9 et plus sereinement.",
-    features: ["Tout le pack Intensif", "Nouvelles séries chaque mois", "Statistiques avancées par type de question", "Accès 90 jours"],
+    features: ["Tout le pack Intensif", "Nouvelles séries chaque mois", "Statistiques avancées par type de question", "25 simulations orales avec l'examinatrice IA", "Accès 90 jours"],
   },
 ];
 
