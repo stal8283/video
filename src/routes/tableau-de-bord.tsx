@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EPREUVES, type Epreuve } from "@/lib/content";
 import { cefrLevel, nclc, nclcLabel, SKILL_LABELS, SKILL_MAX, type Skill } from "@/lib/scoring";
-import { PLAN_LABEL } from "@/lib/plans";
+import { formatDzd, PLAN_LABEL } from "@/lib/plans";
 import { eoRemaining, signInHref, useAttempts, useHydrated, useSession } from "@/lib/store";
 
 /** CEFR band for any skill (speaking is scored /20). */
@@ -10,7 +10,16 @@ function level(skill: Skill, score: number) {
   return cefrLevel(score);
 }
 
-export const Route = createFileRoute("/tableau-de-bord")({ component: Dashboard });
+export const Route = createFileRoute("/tableau-de-bord")({
+  head: () => ({ meta: [{ title: "Tableau de bord — TCFreussi" }] }),
+  component: Dashboard,
+});
+
+const PAYMENT_STATUS = {
+  pending: ["En vérification", "bg-coral/15 text-coral"],
+  approved: ["Validé", "bg-ok/15 text-ok"],
+  rejected: ["Refusé", "bg-white/10 text-muted"],
+} as const;
 
 function Dashboard() {
   const hydrated = useHydrated();
@@ -33,6 +42,7 @@ function Dashboard() {
     );
   }
 
+  const pending = user.payments.filter((p) => p.status === "pending");
   const expires = user.planExpires ? new Date(user.planExpires) : null;
   const active = expires && expires > new Date();
 
@@ -43,6 +53,7 @@ function Dashboard() {
           <div>
             <p className="eyebrow">Tableau de bord</p>
             <h1 className="mt-3 text-[40px] font-semibold sm:text-[54px]">Bonjour {user.name} 👋</h1>
+            <p className="mt-2 text-muted">@{user.username}</p>
           </div>
           <div className="card px-6 py-4">
             <p className="text-sm text-muted">Forfait</p>
@@ -50,13 +61,13 @@ function Dashboard() {
               {PLAN_LABEL[user.plan]}
               {active && <span className="ml-2 text-sm font-normal text-muted">jusqu&apos;au {expires!.toLocaleDateString("fr-FR")}</span>}
             </p>
-            {user.pending.length > 0 && <p className="text-sm text-coral">Paiement en cours de vérification</p>}
+            {pending.length > 0 && <p className="text-sm text-coral">Paiement en cours de vérification</p>}
             {user.admin && (
               <Link to="/admin" className="mt-1 block text-sm font-semibold text-coral underline">
                 Paiements à valider →
               </Link>
             )}
-            {!active && user.pending.length === 0 && (
+            {!active && pending.length === 0 && (
               <Link to="/tarifs" className="text-sm font-semibold text-coral underline">
                 Débloquer toutes les séries
               </Link>
@@ -180,6 +191,63 @@ function Dashboard() {
             </table>
           </div>
         )}
+
+        <div className="mt-16 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+          <div>
+            <h2 className="text-3xl font-semibold">Mes paiements</h2>
+            {user.payments.length === 0 ? (
+              <p className="mt-4 text-muted">
+                Aucun paiement.{" "}
+                <Link to="/tarifs" className="text-coral underline">
+                  Voir les forfaits
+                </Link>
+              </p>
+            ) : (
+              <ul className="mt-6 space-y-3">
+                {user.payments.map((p) => (
+                  <li key={p.id} className="card flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+                    <div>
+                      <p className="font-semibold">
+                        {PLAN_LABEL[p.plan]} · {formatDzd(p.amount_dzd)}
+                      </p>
+                      <p className="text-sm text-muted">
+                        {p.method === "baridimob" ? "BaridiMob" : "CCP"} · réf. {p.reference} · {new Date(p.created_at).toLocaleDateString("fr-FR")}
+                      </p>
+                      {p.status === "rejected" && p.admin_note && <p className="mt-1 text-sm text-coral">Motif : {p.admin_note}</p>}
+                    </div>
+                    <span className={`rounded-full px-3 py-1 text-sm font-bold ${PAYMENT_STATUS[p.status][1]}`}>{PAYMENT_STATUS[p.status][0]}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <h2 className="text-3xl font-semibold">Mon compte</h2>
+            <dl className="card mt-6 space-y-3 p-6 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">Nom d&apos;utilisateur</dt>
+                <dd className="font-semibold">@{user.username}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">E-mail</dt>
+                <dd className="break-all text-right font-semibold">{user.email}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">Connexion</dt>
+                <dd className="font-semibold">{user.provider === "google" ? "Google" : "E-mail et mot de passe"}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">Membre depuis</dt>
+                <dd className="font-semibold">{new Date(user.createdAt).toLocaleDateString("fr-FR")}</dd>
+              </div>
+              <div className="pt-2">
+                <Link to="/nouveau-mot-de-passe" className="font-semibold text-coral underline">
+                  {user.provider === "google" ? "Ajouter un mot de passe" : "Changer mon mot de passe"}
+                </Link>
+              </div>
+            </dl>
+          </div>
+        </div>
       </section>
     </>
   );

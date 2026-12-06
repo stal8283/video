@@ -1,44 +1,43 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { activeGrant, allowanceOf, profileOf } from "@/lib/account.server";
 import { json } from "@/lib/eo/validate.server";
-import { PLANS } from "@/lib/plans";
-import { account, ACCOUNT_ID, currentUser, isAdmin, whopApi } from "@/lib/whop.server";
+import { currentUser, db, hasSupabase } from "@/lib/supabase.server";
 
-interface Entry {
-  status: string;
-  user_id: string;
-  product_id: string;
-  created_at: string;
-}
-
-/** The signed-in student: profile, active plan, speaking allowance and pending payment requests. */
+/** The signed-in student: profile, active plan, speaking allowance and payment requests. */
 export const Route = createFileRoute("/api/me")({
   server: {
     handlers: {
       GET: async () => {
-        const user = await currentUser();
-        if (!user) return json({ user: null });
+        if (!hasSupabase()) return json({ user: null, configured: false });
         try {
-          const q = new URLSearchParams({ account_id: ACCOUNT_ID(), status: "pending", first: "100" });
-          for (const p of PLANS) q.append("product_ids", p.productId);
-          const [acc, admin, entries] = await Promise.all([
-            account(user),
-            isAdmin(user.sub),
-            whopApi<{ data: Entry[] }>(`/waitlist_entries?${q}`).catch(() => ({ data: [] as Entry[] })),
+          const user = await currentUser();
+          if (!user) return json({ user: null, configured: true });
+          const [profile, grant, payments] = await Promise.all([
+            profileOf(user.id),
+            activeGrant(user.id),
+            db()
+              .from("payment_requests")
+              .select("id, plan, amount_dzd, method, reference, status, admin_note, created_at, reviewed_at")
+              .eq("user_id", user.id)
+              .order("created_at", { ascending: false })
+              .limit(20),
           ]);
-          const pending = entries.data
-            .filter((e) => e.user_id === user.sub)
-            .map((e) => ({ plan: PLANS.find((p) => p.productId === e.product_id)?.id, date: e.created_at }));
+          if (!profile) return json({ user: null, configured: true });
+          const a = allowanceOf(profile, grant);
           return json({
+            configured: true,
             user: {
-              id: user.sub,
-              name: user.name || user.preferred_username || "Candidat",
+              id: user.id,
+              username: profile.username,
+              name: profile.full_name || profile.username,
               email: user.email ?? null,
-              picture: user.picture ?? null,
-              plan: acc.state.plan,
-              planExpires: acc.state.expiresAt,
-              eo: { used: acc.used, allowance: acc.allowance },
-              pending,
-              admin,
+              provider: user.app_metadata?.provider ?? "email",
+              plan: a.plan,
+              planExpires: a.expiresAt,
+              eo: { used: a.used, allowance: a.allowance },
+              payments: payments.data ?? [],
+              admin: profile.role === "admin",
+              createdAt: profile.created_at,
             },
           });
         } catch (err) {

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { checkoutUrl, formatDzd, getPlan, PLAN_LABEL } from "@/lib/plans";
-import { signInHref, useSession } from "@/lib/store";
+import { formatDzd, getPlan, PLAN_LABEL, type Plan } from "@/lib/plans";
+import { refreshUser, signInHref, useSession } from "@/lib/store";
 
 export const Route = createFileRoute("/paiement/$plan")({
   loader: ({ params }) => {
@@ -40,6 +40,94 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
+const fieldCls = "w-full rounded-full border border-ink/15 bg-white px-5 py-3 outline-none focus:border-coral";
+const labelCls = "mb-2 block text-sm font-bold uppercase tracking-wide text-dim";
+
+const ERRORS: Record<string, string> = {
+  duplicate_reference: "Cette référence a déjà été déclarée. Vérifiez-la ou contactez-nous.",
+  too_many_pending: "Vous avez déjà 3 paiements en attente de vérification.",
+  upload_failed: "Le reçu n'a pas pu être envoyé. Réessayez, ou envoyez sans reçu.",
+  invalid: "Vérifiez les champs du formulaire.",
+};
+
+function DeclareForm({ plan }: { plan: Plan }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [method, setMethod] = useState<"baridimob" | "ccp">("baridimob");
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const [error, setError] = useState("");
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    form.set("plan", plan.id);
+    form.set("method", method);
+    const file = form.get("receipt");
+    if (file instanceof File && file.size > 5 * 1024 * 1024) return setError("Le reçu doit faire moins de 5 Mo.");
+    setState("busy");
+    setError("");
+    const r = await fetch("/api/payments", { method: "POST", body: form }).catch(() => null);
+    if (!r?.ok) {
+      const code = (await r?.json().catch(() => null))?.error as string | undefined;
+      setState("idle");
+      return setError(ERRORS[code ?? ""] ?? "L'envoi n'a pas abouti. Réessayez dans un instant.");
+    }
+    setState("done");
+    void refreshUser();
+  }
+
+  if (state === "done") {
+    return (
+      <p className="rounded-2xl bg-ok/15 px-4 py-3 text-ink">
+        ✓ Paiement déclaré. Nous le vérifions sur notre relevé et activons votre forfait, en général sous 24 h. Vous pouvez suivre l&apos;état depuis votre tableau de bord.
+      </p>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div role="radiogroup" aria-label="Moyen de paiement" className="grid grid-cols-2 gap-2">
+        {(["baridimob", "ccp"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="radio"
+            aria-checked={method === m}
+            onClick={() => setMethod(m)}
+            className={`rounded-2xl border px-4 py-3 text-left text-sm font-semibold ${method === m ? "border-coral bg-coral/10" : "border-ink/15 bg-white"}`}
+          >
+            {m === "baridimob" ? "BaridiMob" : "Versement CCP"}
+          </button>
+        ))}
+      </div>
+      <label className="block">
+        <span className={labelCls}>Référence de la transaction</span>
+        <input name="reference" required minLength={4} maxLength={64} className={fieldCls} placeholder={method === "baridimob" ? "N° de transaction BaridiMob" : "N° du reçu de versement"} />
+      </label>
+      <label className="block">
+        <span className={labelCls}>Nom du titulaire qui a payé</span>
+        <input name="payer_name" required minLength={2} maxLength={80} autoComplete="name" className={fieldCls} placeholder="Amina Benali" />
+      </label>
+      <label className="block">
+        <span className={labelCls}>Date du paiement</span>
+        <input name="paid_on" type="date" required max={today} defaultValue={today} className={fieldCls} />
+      </label>
+      <label className="block">
+        <span className={labelCls}>Reçu ou capture d&apos;écran (facultatif)</span>
+        <input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="block w-full text-sm text-dim file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream" />
+        <span className="mt-1 block px-2 text-xs text-dim">JPG, PNG, WebP ou PDF, 5 Mo maximum. Accélère la vérification.</span>
+      </label>
+      {error && (
+        <p role="alert" className="rounded-2xl bg-coral/10 px-4 py-3 text-sm text-coral-dark">
+          {error}
+        </p>
+      )}
+      <button disabled={state === "busy"} className="btn btn-coral w-full sm:w-auto">
+        {state === "busy" ? "Envoi…" : `J'ai payé ${formatDzd(plan.priceDzd)} — envoyer`}
+      </button>
+    </form>
+  );
+}
+
 function PaymentPage() {
   const plan = Route.useLoaderData();
   const { status, user } = useSession();
@@ -52,7 +140,7 @@ function PaymentPage() {
       .catch(() => setPay({ holder: null, ccp: null, rip: null }));
   }, []);
 
-  const pending = user?.pending.find((p) => p.plan === plan.id);
+  const pending = user?.payments.find((p) => p.plan === plan.id && p.status === "pending");
   const configured = pay && (pay.ccp || pay.rip);
 
   return (
@@ -76,7 +164,7 @@ function PaymentPage() {
             <h2 className="text-2xl font-semibold">Étape 1 — Connectez-vous</h2>
             <p className="text-muted">Le forfait est rattaché à votre compte : connectez-vous avant de payer.</p>
             <a href={signInHref(`/paiement/${plan.id}`)} className="btn btn-coral">
-              Se connecter avec Whop
+              Se connecter ou créer un compte
             </a>
           </div>
         ) : (
@@ -89,7 +177,7 @@ function PaymentPage() {
             )}
             {pending && (
               <li className="rounded-[20px] border border-coral/40 bg-coral/10 p-5 text-sm">
-                Demande envoyée le {new Date(pending.date).toLocaleDateString("fr-FR")} : <strong>en cours de vérification</strong>. Vous recevrez l&apos;accès automatiquement après validation.
+                Paiement déclaré le {new Date(pending.created_at).toLocaleDateString("fr-FR")} (réf. {pending.reference}) : <strong>en cours de vérification</strong>. Votre forfait s&apos;active dès la validation.
               </li>
             )}
 
@@ -114,13 +202,8 @@ function PaymentPage() {
             </li>
 
             <li className="card-cream space-y-4 p-6 sm:p-8">
-              <h2 className="text-2xl font-semibold">2. Envoyez la référence du paiement</h2>
-              <p className="text-dim">
-                Sur la page Whop, indiquez la <strong>référence de la transaction</strong> (affichée dans BaridiMob ou sur le reçu), le nom du titulaire qui a payé, la date et le montant. Utilisez le même compte Whop qu&apos;ici.
-              </p>
-              <a href={checkoutUrl(plan)} target="_blank" rel="noopener" className="btn btn-coral" aria-disabled={!configured}>
-                J&apos;ai payé — envoyer la référence
-              </a>
+              <h2 className="text-2xl font-semibold">2. Déclarez votre paiement</h2>
+              <DeclareForm plan={plan} />
             </li>
 
             <li className="card space-y-2 p-6 sm:p-8">

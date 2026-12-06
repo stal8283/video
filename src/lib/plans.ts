@@ -1,6 +1,6 @@
-// Paid plans. Payment is a BaridiMob / CCP transfer in Algerian dinars, checked by hand:
-// each plan is a free "waitlist" variant on Whop that the owner approves once the money arrives.
-// Approval creates a Whop membership that expires after `days`.
+// Paid plans. Payment is a BaridiMob / CCP transfer in Algerian dinars: the student submits the
+// transfer reference, an admin checks it against the CCP statement and approves it, which creates
+// a plan grant that expires after `days`.
 
 export type PlanId = "gratuit" | "essentiel" | "intensif" | "premium";
 export type PaidPlanId = Exclude<PlanId, "gratuit">;
@@ -14,8 +14,6 @@ export interface Plan {
   tagline: string;
   features: string[];
   highlight?: boolean;
-  productId: string;
-  variantId: string;
 }
 
 export const PLANS: Plan[] = [
@@ -27,8 +25,6 @@ export const PLANS: Plan[] = [
     eo: 3,
     tagline: "Une révision ciblée juste avant l'examen.",
     features: ["Toutes les séries de compréhension écrite et orale", "Correction détaillée de chaque question", "Score /699 et conversion NCLC", "3 simulations orales avec l'examinatrice IA", "Accès 7 jours"],
-    productId: "prod_y6i2GjzEeWAVe",
-    variantId: "plan_1geYSnKePbT5V",
   },
   {
     id: "intensif",
@@ -39,8 +35,6 @@ export const PLANS: Plan[] = [
     tagline: "Le choix le plus populaire pour progresser.",
     features: ["Tout le pack Essentiel", "Examens blancs complets", "Suivi de progression par niveau", "10 simulations orales avec l'examinatrice IA", "Accès 30 jours"],
     highlight: true,
-    productId: "prod_DLgPSd7b0efnY",
-    variantId: "plan_Y9Kcn5Y3GF3Sh",
   },
   {
     id: "premium",
@@ -50,8 +44,6 @@ export const PLANS: Plan[] = [
     eo: 25,
     tagline: "Pour viser le NCLC 9 et plus sereinement.",
     features: ["Tout le pack Intensif", "Nouvelles séries chaque mois", "Statistiques avancées par type de question", "25 simulations orales avec l'examinatrice IA", "Accès 90 jours"],
-    productId: "prod_umAA7CvQicPgn",
-    variantId: "plan_I46Y2xB47u0WW",
   },
 ];
 
@@ -70,10 +62,7 @@ export function getPlan(id: string): Plan | undefined {
 }
 
 export function formatDzd(n: number): string {
-  return `${n.toLocaleString("fr-DZ").replace(/ | /g, " ")} DA`;
+  return `${n.toLocaleString("fr-DZ").replace(/\u202f|\u00a0/g, " ")} DA`;
 }
 
-/** Whop's hosted page where the student submits their transfer reference. */
-export function checkoutUrl(plan: Plan): string {
-  return `https://whop.com/checkout/${plan.variantId}/`;
-}
+export const RANK: Record<PlanId, number> = { gratuit: 0, essentiel: 1, intensif: 2, premium: 3 };

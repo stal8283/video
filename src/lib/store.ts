@@ -1,18 +1,34 @@
-// Account state comes from the server (Whop sign-in + memberships). Practice history stays in localStorage.
+// Client state for the signed-in student. Everything lives on the server (Supabase, through
+// the app's /api routes); this module caches it and notifies React.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Skill } from "@/lib/scoring";
-import type { PlanId } from "@/lib/plans";
+import type { PaidPlanId, PlanId } from "@/lib/plans";
+import { browserClient } from "@/lib/supabase.browser";
+
+export interface Payment {
+  id: string;
+  plan: PaidPlanId;
+  amount_dzd: number;
+  method: "baridimob" | "ccp";
+  reference: string;
+  status: "pending" | "approved" | "rejected";
+  admin_note: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+}
 
 export interface User {
   id: string;
+  username: string;
   name: string;
   email: string | null;
-  picture: string | null;
+  provider: string;
   plan: PlanId;
   planExpires: string | null;
   eo: { used: number; allowance: number };
-  pending: { plan?: PlanId; date: string }[];
+  payments: Payment[];
   admin: boolean;
+  createdAt: string;
 }
 
 export interface Attempt {
@@ -29,105 +45,130 @@ export interface Attempt {
   answers: (number | null)[];
 }
 
-const ATTEMPTS_KEY = "tcfr:attempts";
-const listeners = new Set<() => void>();
+// ── Tiny external store ──
 
-function read<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-function write(key: string, value: unknown) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* storage unavailable */
-  }
-  cache.clear();
-  listeners.forEach((l) => l());
-}
-
-const cache = new Map<string, unknown>();
-function cached<T>(key: string, fallback: T): T {
-  if (!cache.has(key)) cache.set(key, read(key, fallback));
-  return cache.get(key) as T;
-}
-
-function subscribe(l: () => void) {
-  listeners.add(l);
-  const onStorage = () => {
-    cache.clear();
-    l();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(l);
-    window.removeEventListener("storage", onStorage);
+function store<T>(initial: T) {
+  let value = initial;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    set(next: T) {
+      value = next;
+      listeners.forEach((l) => l());
+    },
+    subscribe(l: () => void) {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
   };
 }
 
-const EMPTY: Attempt[] = [];
+// ── Session ──
 
-// ── Session (server) ──
-
-type SessionState = { status: "loading" | "ready" | "error"; user: User | null };
-let session: SessionState = { status: "loading", user: null };
+type SessionState = { status: "loading" | "ready" | "error"; user: User | null; configured: boolean };
+const LOADING: SessionState = { status: "loading", user: null, configured: true };
+const session = store<SessionState>(LOADING);
 let inflight: Promise<void> | null = null;
-const sessionListeners = new Set<() => void>();
-const SERVER_SESSION: SessionState = { status: "loading", user: null };
 
-function setSession(next: SessionState) {
-  session = next;
-  sessionListeners.forEach((l) => l());
-}
-
-/** Re-reads the signed-in user, plan and allowance from the server. */
+/** Re-reads the signed-in user, plan, allowance and payments from the server. */
 export function refreshUser(): Promise<void> {
   inflight ??= fetch("/api/me", { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-    .then((d: { user: User | null }) => setSession({ status: "ready", user: d.user }))
-    .catch(() => setSession({ status: "error", user: null }))
+    .then((d: { user: User | null; configured?: boolean }) => {
+      session.set({ status: "ready", user: d.user, configured: d.configured !== false });
+      if (d.user) void refreshAttempts();
+      else attempts.set(EMPTY);
+    })
+    .catch(() => session.set({ status: "error", user: null, configured: true }))
     .finally(() => (inflight = null));
   return inflight;
 }
 
 function subscribeSession(l: () => void) {
-  sessionListeners.add(l);
-  if (session.status === "loading" && !inflight) void refreshUser();
-  return () => sessionListeners.delete(l);
+  const off = session.subscribe(l);
+  if (session.get().status === "loading" && !inflight) void refreshUser();
+  return off;
 }
 
 export function useSession(): SessionState {
-  return useSyncExternalStore(subscribeSession, () => session, () => SERVER_SESSION);
+  return useSyncExternalStore(subscribeSession, session.get, () => LOADING);
 }
 export function useUser(): User | null {
   return useSession().user;
 }
 
 export function signInHref(next = "/tableau-de-bord"): string {
-  return `/api/oauth/login?redirect_to=${encodeURIComponent(next)}`;
+  return `/connexion?next=${encodeURIComponent(next)}`;
 }
+
 export async function signOut() {
-  await fetch("/api/oauth/logout", { method: "POST" }).catch(() => {});
-  setSession({ status: "ready", user: null });
+  const sb = await browserClient();
+  await sb?.auth.signOut().catch(() => {});
+  session.set({ status: "ready", user: null, configured: true });
+  attempts.set(EMPTY);
   window.location.href = "/";
 }
 
-export function useAttempts(): Attempt[] {
-  return useSyncExternalStore(subscribe, () => cached<Attempt[]>(ATTEMPTS_KEY, EMPTY), () => EMPTY);
+// ── Practice history ──
+
+const EMPTY: Attempt[] = [];
+const attempts = store<Attempt[]>(EMPTY);
+
+type AttemptRow = {
+  id: string;
+  skill: Skill;
+  epreuve: string;
+  series: string;
+  series_title: string;
+  score: number;
+  correct: number;
+  total: number;
+  duration_sec: number;
+  answers: (number | null)[];
+  created_at: string;
+};
+
+export async function refreshAttempts() {
+  const r = await fetch("/api/attempts").catch(() => null);
+  if (!r?.ok) return;
+  const { attempts: rows } = (await r.json()) as { attempts: AttemptRow[] };
+  attempts.set(
+    rows.map((a) => ({
+      id: a.id,
+      skill: a.skill,
+      epreuve: a.epreuve,
+      series: a.series,
+      seriesTitle: a.series_title,
+      score: a.score,
+      correct: a.correct,
+      total: a.total,
+      durationSec: a.duration_sec,
+      date: a.created_at,
+      answers: a.answers,
+    })),
+  );
 }
+
+export function useAttempts(): Attempt[] {
+  return useSyncExternalStore(attempts.subscribe, attempts.get, () => EMPTY);
+}
+
+/** Saves a finished test to the student's history. Shows it immediately, then syncs. */
+export async function saveAttempt(a: Attempt): Promise<boolean> {
+  attempts.set([a, ...attempts.get()]);
+  const r = await fetch("/api/attempts", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(a),
+  }).catch(() => null);
+  if (r?.ok) void refreshAttempts();
+  return !!r?.ok;
+}
+
 export function useHydrated(): boolean {
   const [h, setH] = useState(false);
   useEffect(() => setH(true), []);
   return h;
-}
-
-export function saveAttempt(a: Attempt) {
-  write(ATTEMPTS_KEY, [a, ...read<Attempt[]>(ATTEMPTS_KEY, [])].slice(0, 200));
 }
 
 export function eoRemaining(user: User | null): number {

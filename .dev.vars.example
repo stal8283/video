@@ -1,4 +1,11 @@
 # Copy to .dev.vars for local development (never commit .dev.vars)
+# From `npx supabase status` (local) or Project Settings → API (hosted)
+SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
 ANTHROPIC_API_KEY=
 ELEVENLABS_API_KEY=
 # ELEVENLABS_VOICE_ID=
+PAY_HOLDER=
+PAY_RIP=
+PAY_CCP=
