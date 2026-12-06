@@ -15,7 +15,7 @@ import {
 } from "@/lib/eo/content";
 import { browserSttAvailable, Listener, Speaker, unlockAudio, type ListenMode } from "@/lib/eo/voice.client";
 import { nclc, nclcLabel } from "@/lib/scoring";
-import { eoRemaining, saveAttempt, useAttempts, useUser } from "@/lib/store";
+import { eoRemaining, refreshUser, saveAttempt, signInHref, useUser } from "@/lib/store";
 
 type Phase = "setup" | "brief" | "live" | "evaluating" | "result" | "error";
 type Live = "speaking" | "listening" | "thinking" | "typing";
@@ -70,8 +70,7 @@ function fmt(sec: number) {
 
 export default function Examiner() {
   const user = useUser();
-  const attempts = useAttempts();
-  const remainingSessions = eoRemaining(user, attempts);
+  const remainingSessions = eoRemaining(user);
 
   const [phase, setPhase] = useState<Phase>("setup");
   const [taskIdx, setTaskIdx] = useState(0);
@@ -104,6 +103,7 @@ export default function Examiner() {
     fetch("/api/eo/config")
       .then((r) => r.json() as Promise<{ ai: boolean; voice: boolean }>)
       .then((c) => {
+        c.voice = c.voice && c.ai;
         setConfig(c);
         setListenMode(c.voice ? "cloud" : browserSttAvailable() ? "browser" : "typed");
       })
@@ -239,6 +239,21 @@ export default function Examiner() {
   async function start() {
     unlockAudio();
     setError("");
+    if (config?.ai) {
+      if (!user) {
+        window.location.href = signInHref("/expression-orale");
+        return;
+      }
+      const r = await fetch("/api/eo/start", { method: "POST" }).catch(() => null);
+      if (!r?.ok) {
+        if (r?.status === 401) window.location.href = signInHref("/expression-orale");
+        else if (r?.status === 402) setError("Vous avez utilisé toutes vos simulations. Choisissez un forfait pour continuer.");
+        else setError("Impossible de démarrer la simulation. Réessayez dans un instant.");
+        void refreshUser();
+        return;
+      }
+      void refreshUser();
+    }
     try {
       speaker.current = new Speaker(level, config?.voice ? "cloud" : "browser");
       listener.current = new Listener(listenMode, micLevel, setInterim);
@@ -397,12 +412,18 @@ export default function Examiner() {
           {error && <p className="mt-6 rounded-[14px] bg-coral/15 p-4 text-sm text-cream">{error}</p>}
 
           <div className="mt-8 flex flex-wrap items-center gap-5">
-            <button className="btn btn-coral !px-10 !py-5" onClick={start} disabled={!config || blocked}>
-              {phase === "error" ? "Recommencer" : "Commencer l'épreuve"}
-            </button>
+            {config?.ai && !user ? (
+              <a href={signInHref("/expression-orale")} className="btn btn-coral !px-10 !py-5">
+                Se connecter pour commencer
+              </a>
+            ) : (
+              <button className="btn btn-coral !px-10 !py-5" onClick={start} disabled={!config || blocked}>
+                {phase === "error" ? "Recommencer" : "Commencer l'épreuve"}
+              </button>
+            )}
             {config?.ai && (
               <span className="text-sm text-muted">
-                {user ? `${Math.max(0, remainingSessions)} simulation(s) restante(s)` : "1 simulation gratuite"}
+                {user ? `${remainingSessions} simulation(s) restante(s)` : "1 simulation offerte à l'inscription"}
                 {blocked && (
                   <>
                     {" · "}

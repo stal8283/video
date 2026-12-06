@@ -7,5 +7,5 @@ import { whop } from "@whop/cli/vite";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
-  plugins: [cloudflare({ viteEnvironment: { name: "ssr" } }), tailwindcss(), tanstackStart(), viteReact(), whop()],
+  plugins: [whop({ disableTanstackDevtools: true }), cloudflare({ viteEnvironment: { name: "ssr" } }), tailwindcss(), tanstackStart(), viteReact()],
 });

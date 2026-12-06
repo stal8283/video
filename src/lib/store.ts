@@ -1,12 +1,18 @@
-// Demo persistence in localStorage. Swap for a real backend (DB + auth provider) in production.
+// Account state comes from the server (Whop sign-in + memberships). Practice history stays in localStorage.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Skill } from "@/lib/scoring";
+import type { PlanId } from "@/lib/plans";
 
 export interface User {
+  id: string;
   name: string;
-  email: string;
-  plan: "gratuit" | "essentiel" | "intensif" | "premium";
-  planExpires?: string;
+  email: string | null;
+  picture: string | null;
+  plan: PlanId;
+  planExpires: string | null;
+  eo: { used: number; allowance: number };
+  pending: { plan?: PlanId; date: string }[];
+  admin: boolean;
 }
 
 export interface Attempt {
@@ -23,7 +29,6 @@ export interface Attempt {
   answers: (number | null)[];
 }
 
-const USER_KEY = "tcfr:user";
 const ATTEMPTS_KEY = "tcfr:attempts";
 const listeners = new Set<() => void>();
 
@@ -67,9 +72,51 @@ function subscribe(l: () => void) {
 
 const EMPTY: Attempt[] = [];
 
-export function useUser(): User | null {
-  return useSyncExternalStore(subscribe, () => cached<User | null>(USER_KEY, null), () => null);
+// ── Session (server) ──
+
+type SessionState = { status: "loading" | "ready" | "error"; user: User | null };
+let session: SessionState = { status: "loading", user: null };
+let inflight: Promise<void> | null = null;
+const sessionListeners = new Set<() => void>();
+const SERVER_SESSION: SessionState = { status: "loading", user: null };
+
+function setSession(next: SessionState) {
+  session = next;
+  sessionListeners.forEach((l) => l());
 }
+
+/** Re-reads the signed-in user, plan and allowance from the server. */
+export function refreshUser(): Promise<void> {
+  inflight ??= fetch("/api/me", { credentials: "same-origin" })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((d: { user: User | null }) => setSession({ status: "ready", user: d.user }))
+    .catch(() => setSession({ status: "error", user: null }))
+    .finally(() => (inflight = null));
+  return inflight;
+}
+
+function subscribeSession(l: () => void) {
+  sessionListeners.add(l);
+  if (session.status === "loading" && !inflight) void refreshUser();
+  return () => sessionListeners.delete(l);
+}
+
+export function useSession(): SessionState {
+  return useSyncExternalStore(subscribeSession, () => session, () => SERVER_SESSION);
+}
+export function useUser(): User | null {
+  return useSession().user;
+}
+
+export function signInHref(next = "/tableau-de-bord"): string {
+  return `/api/oauth/login?redirect_to=${encodeURIComponent(next)}`;
+}
+export async function signOut() {
+  await fetch("/api/oauth/logout", { method: "POST" }).catch(() => {});
+  setSession({ status: "ready", user: null });
+  window.location.href = "/";
+}
+
 export function useAttempts(): Attempt[] {
   return useSyncExternalStore(subscribe, () => cached<Attempt[]>(ATTEMPTS_KEY, EMPTY), () => EMPTY);
 }
@@ -79,26 +126,10 @@ export function useHydrated(): boolean {
   return h;
 }
 
-export function signIn(user: User) {
-  write(USER_KEY, user);
-}
-export function signOut() {
-  write(USER_KEY, null);
-}
-export function setPlan(plan: User["plan"], days: number) {
-  const u = read<User | null>(USER_KEY, null);
-  if (!u) return;
-  const expires = new Date(Date.now() + days * 86400000).toISOString();
-  write(USER_KEY, { ...u, plan, planExpires: expires });
-}
 export function saveAttempt(a: Attempt) {
   write(ATTEMPTS_KEY, [a, ...read<Attempt[]>(ATTEMPTS_KEY, [])].slice(0, 200));
 }
 
-/** AI speaking simulations included per plan (cumulative). Demo rule until Whop memberships are wired. */
-export const EO_ALLOWANCE: Record<User["plan"], number> = { gratuit: 1, essentiel: 3, intensif: 10, premium: 25 };
-
-export function eoRemaining(user: User | null, attempts: Attempt[]): number {
-  const allowance = EO_ALLOWANCE[user?.plan ?? "gratuit"];
-  return allowance - attempts.filter((a) => a.skill === "eo").length;
+export function eoRemaining(user: User | null): number {
+  return user ? Math.max(0, user.eo.allowance - user.eo.used) : 0;
 }

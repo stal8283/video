@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import Logo from "./Logo";
-import { signOut, useUser } from "@/lib/store";
+import { signInHref, signOut, useUser } from "@/lib/store";
 
 const NAV = [
   { to: "/entrainement/$epreuve", params: { epreuve: "comprehension-ecrite" }, label: "Compréhension écrite" },
@@ -34,9 +34,9 @@ export default function Header() {
               </button>
             </>
           ) : (
-            <Link to="/connexion" className="btn btn-coral !py-3">
-              Commencer
-            </Link>
+            <a href={signInHref()} className="btn btn-coral !py-3">
+              Se connecter
+            </a>
           )}
         </nav>
         <button
@@ -59,14 +59,19 @@ export default function Header() {
               <Link to="/tableau-de-bord" className="font-semibold uppercase">
                 Tableau de bord
               </Link>
+              {user.admin && (
+                <Link to="/admin" className="font-semibold uppercase text-coral">
+                  Admin
+                </Link>
+              )}
               <button onClick={signOut} className="btn btn-ghost">
                 Déconnexion
               </button>
             </>
           ) : (
-            <Link to="/connexion" className="btn btn-coral">
-              Commencer
-            </Link>
+            <a href={signInHref()} className="btn btn-coral">
+              Se connecter
+            </a>
           )}
         </nav>
       )}

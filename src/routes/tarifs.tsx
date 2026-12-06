@@ -15,7 +15,7 @@ function TarifsPage() {
           Choisissez votre forfait
         </h1>
         <p className="mb-14 mt-6 max-w-2xl text-lg text-muted">
-          Paiement unique, sans abonnement ni renouvellement automatique. Prix en dollars canadiens.
+          Paiement unique en dinars algériens, par BaridiMob ou CCP. Sans abonnement ni renouvellement automatique.
         </p>
         <PricingCards />
       </div>

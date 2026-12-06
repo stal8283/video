@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EPREUVES, type Epreuve } from "@/lib/content";
 import { cefrLevel, nclc, nclcLabel, SKILL_LABELS, SKILL_MAX, type Skill } from "@/lib/scoring";
-import { eoRemaining, useAttempts, useHydrated, useUser } from "@/lib/store";
+import { PLAN_LABEL } from "@/lib/plans";
+import { eoRemaining, signInHref, useAttempts, useHydrated, useSession } from "@/lib/store";
 
 /** CEFR band for any skill (speaking is scored /20). */
 function level(skill: Skill, score: number) {
@@ -9,16 +10,14 @@ function level(skill: Skill, score: number) {
   return cefrLevel(score);
 }
 
-const PLAN_LABEL = { gratuit: "Gratuit", essentiel: "Essentiel", intensif: "Intensif", premium: "Premium" } as const;
-
 export const Route = createFileRoute("/tableau-de-bord")({ component: Dashboard });
 
 function Dashboard() {
   const hydrated = useHydrated();
-  const user = useUser();
+  const { status, user } = useSession();
   const attempts = useAttempts();
 
-  if (!hydrated) return <div className="min-h-[60vh]" />;
+  if (!hydrated || status === "loading") return <div className="min-h-[60vh]" />;
 
   if (!user) {
     return (
@@ -26,9 +25,9 @@ function Dashboard() {
         <div>
           <h1 className="text-4xl font-semibold">Votre tableau de bord</h1>
           <p className="mt-4 text-muted">Connectez-vous pour enregistrer vos résultats et suivre votre progression.</p>
-          <Link to="/connexion" className="btn btn-coral mt-8">
+          <a href={signInHref()} className="btn btn-coral mt-8">
             Se connecter
-          </Link>
+          </a>
         </div>
       </section>
     );
@@ -49,9 +48,15 @@ function Dashboard() {
             <p className="text-sm text-muted">Forfait</p>
             <p className="font-head text-xl font-semibold">
               {PLAN_LABEL[user.plan]}
-              {active && <span className="ml-2 text-sm font-normal text-muted">jusqu&apos;au {expires!.toLocaleDateString("fr-CA")}</span>}
+              {active && <span className="ml-2 text-sm font-normal text-muted">jusqu&apos;au {expires!.toLocaleDateString("fr-FR")}</span>}
             </p>
-            {!active && (
+            {user.pending.length > 0 && <p className="text-sm text-coral">Paiement en cours de vérification</p>}
+            {user.admin && (
+              <Link to="/admin" className="mt-1 block text-sm font-semibold text-coral underline">
+                Paiements à valider →
+              </Link>
+            )}
+            {!active && user.pending.length === 0 && (
               <Link to="/tarifs" className="text-sm font-semibold text-coral underline">
                 Débloquer toutes les séries
               </Link>
@@ -106,7 +111,7 @@ function Dashboard() {
           {(() => {
             const mine = attempts.filter((a) => a.skill === "eo");
             const best = mine.length ? Math.max(...mine.map((a) => a.score)) : null;
-            const left = Math.max(0, eoRemaining(user, attempts));
+            const left = Math.max(0, eoRemaining(user));
             return (
               <div className="card p-8 md:col-span-2">
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -158,7 +163,7 @@ function Dashboard() {
               <tbody>
                 {attempts.map((a) => (
                   <tr key={a.id} className="border-b border-white/5">
-                    <td className="py-3">{new Date(a.date).toLocaleDateString("fr-CA")}</td>
+                    <td className="py-3">{new Date(a.date).toLocaleDateString("fr-FR")}</td>
                     <td>{SKILL_LABELS[a.skill]}</td>
                     <td>{a.seriesTitle}</td>
                     <td className="font-semibold">
