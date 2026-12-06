@@ -40,8 +40,11 @@ function Home() {
               immédiate. Sachez exactement où vous en êtes avant le vrai test.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-6">
-              <Link to="/entrainement/$epreuve/$serie" params={{ epreuve: "comprehension-ecrite", serie: "septembre-2026" }} className="btn btn-coral !px-10 !py-5">
-                Faire une série gratuite <span aria-hidden>↗</span>
+              <Link to="/examen-blanc" className="btn btn-coral !px-10 !py-5">
+                Passer l&apos;examen blanc complet <span aria-hidden>↗</span>
+              </Link>
+              <Link to="/entrainement/$epreuve/$serie" params={{ epreuve: "comprehension-ecrite", serie: "septembre-2026" }} className="font-semibold underline underline-offset-4 hover:text-coral">
+                Faire une série gratuite
               </Link>
               <Link to="/" hash="nclc" className="font-semibold underline underline-offset-4 hover:text-coral">
                 Calculer mon niveau NCLC
@@ -85,7 +88,15 @@ function Home() {
       {/* Épreuves */}
       <section className="bg-cream text-ink">
         <div className="mx-auto max-w-[1500px] px-4 py-24 sm:px-10">
-          <p className="eyebrow">Les 4 épreuves</p>
+          <Link to="/examen-blanc" className="mb-12 flex flex-col justify-between gap-6 rounded-[24px] bg-ink p-8 text-cream hover:ring-2 hover:ring-coral sm:flex-row sm:items-center sm:p-10">
+            <div>
+              <p className="eyebrow">Examen blanc · 2 h 47</p>
+              <h2 className="mt-3 text-[30px] font-semibold leading-tight sm:text-[40px]">Les 4 épreuves enchaînées, comme le jour J</h2>
+              <p className="mt-3 max-w-2xl text-muted">Convocation, préparation, entrée en salle, consignes du surveillant, puis écoute, lecture, écrit et oral avec l&apos;examinatrice. Verdict CECR et NCLC à la fin.</p>
+            </div>
+            <span className="btn btn-coral shrink-0">Commencer ↗</span>
+          </Link>
+          <p className="eyebrow">Ou s&apos;entraîner épreuve par épreuve</p>
           <h2 className="mt-4 max-w-3xl text-[40px] font-semibold leading-[1.05] sm:text-[54px]">
             Entraînez chaque compétence évaluée
           </h2>

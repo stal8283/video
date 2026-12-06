@@ -125,3 +125,12 @@ h3,
 @media (prefers-reduced-motion: reduce) {
   .avatar-eyes { animation: none; }
 }
+
+/* Full mock exam: the site chrome disappears while the candidate is in the exam room. */
+body[data-exam] > header,
+body[data-exam] > footer {
+  display: none;
+}
+body[data-exam] .exam-sticky {
+  top: 0;
+}

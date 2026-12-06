@@ -4,6 +4,7 @@ import { activeGrant, requireUser } from "@/lib/account.server";
 import { correctWriting, findWritingTask } from "@/lib/ee.server";
 import { hasClaude } from "@/lib/eo/claude.server";
 import { json } from "@/lib/eo/validate.server";
+import { examPassUser, MOCK_EE } from "@/lib/exam.server";
 import { FREE_EE, PAID_EE_PER_DAY } from "@/lib/plans";
 import { db } from "@/lib/supabase.server";
 
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/api/ee/correct")({
         if (!hasClaude()) return json({ error: "ai_not_configured" }, 503);
         const me = await requireUser();
         if (me instanceof Response) return me;
-        const b = (await request.json().catch(() => null)) as { taskId?: unknown; text?: unknown; combination?: unknown } | null;
+        const b = (await request.json().catch(() => null)) as { taskId?: unknown; text?: unknown; combination?: unknown; mock?: unknown } | null;
+        const mock = b?.mock === true;
         const task = typeof b?.taskId === "string" ? findWritingTask(b.taskId) : undefined;
         const text = typeof b?.text === "string" ? b.text.trim() : "";
         const combination = typeof b?.combination === "string" ? b.combination.slice(0, 40) : "";
@@ -26,7 +28,18 @@ export const Route = createFileRoute("/api/ee/correct")({
 
         const grant = await activeGrant(me.userId);
         let refund: (() => Promise<unknown>) | null = null;
-        if (grant) {
+        if (mock) {
+          // Inside a full mock: the exam pass covers its 3 writing tasks.
+          const pass = await examPassUser();
+          if (pass instanceof Response) return pass;
+          if (pass.kind !== "mock" || pass.eeUsed >= MOCK_EE) return json({ error: "no_exam" }, 403);
+          const spent = await db().from("profiles").update({ exam_ee_used: pass.eeUsed + 1 }).eq("id", me.userId).eq("exam_ee_used", pass.eeUsed).select("id");
+          if (spent.error) return json({ error: "server_error" }, 502);
+          if (!spent.data?.length) return json({ error: "busy" }, 409);
+          refund = async () => {
+            await db().from("profiles").update({ exam_ee_used: pass.eeUsed }).eq("id", me.userId).eq("exam_ee_used", pass.eeUsed + 1);
+          };
+        } else if (grant) {
           const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
           const { count } = await db().from("attempts").select("id", { count: "exact", head: true }).eq("user_id", me.userId).eq("skill", "ee").gte("created_at", since);
           if ((count ?? 0) >= PAID_EE_PER_DAY) return json({ error: "daily_limit" }, 429);
@@ -55,7 +68,7 @@ export const Route = createFileRoute("/api/ee/correct")({
             total: 20,
             duration_sec: 0,
             answers: [],
-            detail: { taskId: task.id, text, correction: result },
+            detail: { taskId: task.id, text, correction: result, mode: mock ? "simulation" : "entrainement" },
           });
           if (error) console.error("save writing attempt failed", error.message);
           return json({ ...result, saved: !error });

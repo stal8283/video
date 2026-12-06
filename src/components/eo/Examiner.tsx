@@ -60,7 +60,19 @@ function fmt(sec: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export default function Examiner() {
+export interface ExaminerResult {
+  note_globale: number;
+  niveau_cecr: string;
+  taches: { tache: number; note: number; commentaire: string }[];
+  points_forts: string[];
+  axes_progres: string[];
+}
+
+/**
+ * The speaking test. Standalone (training) it spends a simulation itself; inside the full mock
+ * (`mock`), the mock's exam pass is already open and the result goes back to the mock.
+ */
+export default function Examiner({ mock }: { mock?: { onDone: (ev: ExaminerResult | null) => void } } = {}) {
   const user = useUser();
   const remainingSessions = eoRemaining(user);
 
@@ -240,7 +252,7 @@ export default function Examiner() {
   async function start() {
     unlockAudio();
     setError("");
-    if (config?.ai) {
+    if (config?.ai && !mock) {
       if (!user) {
         window.location.href = signInHref("/expression-orale");
         return;
@@ -322,6 +334,7 @@ export default function Examiner() {
   async function finish(done: Transcript[]) {
     if (!config?.ai) {
       setEvaluation(null);
+      if (mock) return mock.onDone(null);
       setPhase("result");
       return;
     }
@@ -334,8 +347,9 @@ export default function Examiner() {
     if (!res.ok) throw new Error(`evaluate ${res.status}`);
     const ev = (await res.json()) as Evaluation;
     setEvaluation(ev);
-    setPhase("result");
     if ((ev as Evaluation & { saved?: boolean }).saved) attemptSaved();
+    if (mock) return mock.onDone(ev);
+    setPhase("result");
   }
 
   const avatarState: AvatarState =
@@ -344,15 +358,17 @@ export default function Examiner() {
 
   // ── Setup ──
   if (phase === "setup" || phase === "error") {
-    const blocked = !!config?.ai && remainingSessions <= 0;
+    const blocked = !mock && !!config?.ai && remainingSessions <= 0;
     return (
       <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-10 lg:grid-cols-[1fr_1.1fr]">
-        <div className="card-cream mx-auto aspect-square w-full max-w-[440px] p-6">
+        <div className="mx-auto aspect-[4/5] w-full max-w-[440px] shadow-2xl shadow-black/40">
           <Avatar state="idle" level={level} />
         </div>
         <div>
-          <p className="eyebrow">Expression orale · Simulation</p>
-          <h1 className="mt-3 text-[40px] font-semibold leading-[1.05] sm:text-[54px]">Passez l&apos;oral avec {EXAMINER_NAME}</h1>
+          <p className="eyebrow">{mock ? "Épreuve 4 / 4 · Expression orale · 12 min" : "Expression orale · Simulation"}</p>
+          <h1 className="mt-3 text-[40px] font-semibold leading-[1.05] sm:text-[54px]">
+            {mock ? `${EXAMINER_NAME} vous attend en salle d'oral` : `Passez l'oral avec ${EXAMINER_NAME}`}
+          </h1>
           <p className="mt-5 text-lg text-cream/90">
             Votre examinatrice virtuelle vous fait passer les 3 tâches du TCF Canada en conditions réelles, à voix haute, puis
             vous donne une note sur 20, votre niveau NCLC et des corrections personnalisées.
@@ -375,7 +391,7 @@ export default function Examiner() {
             </p>
           )}
 
-          <div className="mt-6 grid gap-4">
+          <div className={`mt-6 grid gap-4 ${mock ? "hidden" : ""}`}>
             <label className="block">
               <span className="text-sm font-bold uppercase tracking-wide text-muted">Tâche 2 · situation ({topics?.task2.length ?? "…"})</span>
               <select value={choice2} onChange={(e) => setChoice2(e.target.value)} className="mt-2 w-full rounded-[14px] border border-white/15 bg-raised-2 px-4 py-3 text-cream">
@@ -434,16 +450,20 @@ export default function Examiner() {
           {error && <p className="mt-6 rounded-[14px] bg-coral/15 p-4 text-sm text-cream">{error}</p>}
 
           <div className="mt-8 flex flex-wrap items-center gap-5">
-            {config?.ai && !user ? (
+            {mock && phase === "error" ? (
+              <button className="btn btn-coral !px-10 !py-5" onClick={() => mock.onDone(null)}>
+                Voir mes résultats sans l&apos;oral
+              </button>
+            ) : config?.ai && !user ? (
               <a href={signInHref("/expression-orale")} className="btn btn-coral !px-10 !py-5">
                 Se connecter pour commencer
               </a>
             ) : (
               <button className="btn btn-coral !px-10 !py-5" onClick={start} disabled={!config || blocked}>
-                {phase === "error" ? "Recommencer" : "Commencer l'épreuve"}
+                {phase === "error" ? "Recommencer" : mock ? "Entrer et commencer l'oral" : "Commencer l'épreuve"}
               </button>
             )}
-            {config?.ai && (
+            {config?.ai && !mock && (
               <span className="text-sm text-muted">
                 {user ? `${remainingSessions} simulation(s) restante(s)` : "1 simulation offerte à l'inscription"}
                 {blocked && (
@@ -612,11 +632,8 @@ export default function Examiner() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,460px)_1fr]">
         <div>
-          <div className="card-cream relative mx-auto aspect-square w-full max-w-[460px] p-5">
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[460px] shadow-2xl shadow-black/40">
             <Avatar state={avatarState} level={level} micLevel={micLevel} />
-            <span className="absolute left-5 top-5 rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase tracking-wide text-cream">
-              {EXAMINER_NAME} · {avatarState === "speaking" ? "parle" : avatarState === "listening" ? "vous écoute" : avatarState === "thinking" ? "réfléchit…" : "en attente"}
-            </span>
           </div>
           {phase === "live" && showCaptions && caption && (
             <p className="mx-auto mt-4 max-w-[460px] rounded-[14px] bg-raised-2 p-4 text-center text-cream/90" aria-live="polite">

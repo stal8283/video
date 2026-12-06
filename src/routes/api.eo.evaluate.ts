@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/eo/evaluate")({
             total: 20,
             duration_sec: duration,
             answers: [],
-            detail: { evaluation: ev, transcripts: parsed.map(({ task, ref, lines }) => ({ task, ref, lines: lines.slice(0, 80) })) },
+            detail: { mode: me.kind === "mock" ? "simulation" : "entrainement", evaluation: ev, transcripts: parsed.map(({ task, ref, lines }) => ({ task, ref, lines: lines.slice(0, 80) })) },
           });
           if (error) console.error("save speaking attempt failed", error.message);
           await closeExamPass(me.userId).catch(() => {});

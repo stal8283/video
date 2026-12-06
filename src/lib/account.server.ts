@@ -10,6 +10,8 @@ export interface Profile {
   role: "student" | "admin";
   eo_free_used: number;
   ee_free_used: number;
+  exam_ee_used: number;
+  exam_kind: "eo" | "mock" | null;
   eo_exam_id: string | null;
   eo_exam_expires: string | null;
   created_at: string;

@@ -43,6 +43,7 @@ export const Route = createFileRoute("/api/grade")({
             total: result.total,
             duration_sec: duration,
             answers,
+            detail: { mode: b?.mock === true ? "simulation" : "entrainement" },
           });
           if (error) console.error("save attempt failed", error.message);
           saved = !error;

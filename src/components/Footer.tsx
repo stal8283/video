@@ -18,6 +18,7 @@ export default function Footer() {
             <li><Link to="/entrainement/$epreuve" params={{ epreuve: "comprehension-orale" }} className="hover:text-cream">Compréhension orale</Link></li>
             <li><Link to="/expression-ecrite" className="hover:text-cream">Expression écrite</Link></li>
             <li><Link to="/expression-orale" className="hover:text-cream">Expression orale</Link></li>
+            <li><Link to="/examen-blanc" className="hover:text-cream">Examen blanc complet</Link></li>
             <li><Link to="/" hash="nclc" className="hover:text-cream">Calculateur NCLC</Link></li>
             <li><Link to="/guide-algerie" className="hover:text-cream">Passer le TCF en Algérie</Link></li>
           </ul>

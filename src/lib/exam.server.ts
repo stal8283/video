@@ -6,9 +6,13 @@ import { json } from "@/lib/eo/validate.server";
 import { currentUser, db } from "@/lib/supabase.server";
 
 const PASS_MS = 2 * 60 * 60 * 1000;
+// A full mock lasts 2 h 47 plus breaks.
+const MOCK_PASS_MS = 4 * 60 * 60 * 1000;
+/** Writing corrections included in one full mock (its 3 tasks). */
+export const MOCK_EE = 3;
 const COOKIE = "eo_exam";
 
-export async function startExam(): Promise<Response> {
+export async function startExam(kind: "eo" | "mock" = "eo"): Promise<Response> {
   const me = await requireUser();
   if (me instanceof Response) return me;
   const grant = await activeGrant(me.userId);
@@ -23,17 +27,18 @@ export async function startExam(): Promise<Response> {
   if (!spent.data?.length) return json({ error: "busy" }, 409);
 
   const id = crypto.randomUUID();
+  const ms = kind === "mock" ? MOCK_PASS_MS : PASS_MS;
   const { error } = await db()
     .from("profiles")
-    .update({ eo_exam_id: id, eo_exam_expires: new Date(Date.now() + PASS_MS).toISOString() })
+    .update({ eo_exam_id: id, eo_exam_expires: new Date(Date.now() + ms).toISOString(), exam_kind: kind, exam_ee_used: 0 })
     .eq("id", me.userId);
   if (error) throw error;
-  setCookie(COOKIE, id, { httpOnly: true, secure: true, sameSite: "lax", path: "/api/eo", maxAge: PASS_MS / 1000 });
+  setCookie(COOKIE, id, { httpOnly: true, secure: true, sameSite: "lax", path: "/api", maxAge: ms / 1000 });
   return json({ ok: true, used: a.used + 1, allowance: a.allowance });
 }
 
 /** The student holding an open exam pass, or an error response to return as-is. */
-export async function examPassUser(): Promise<{ userId: string } | Response> {
+export async function examPassUser(): Promise<{ userId: string; kind: string | null; eeUsed: number } | Response> {
   const id = getCookie(COOKIE);
   if (!id) return json({ error: "no_exam" }, 403);
   const user = await currentUser();
@@ -42,7 +47,7 @@ export async function examPassUser(): Promise<{ userId: string } | Response> {
   if (!profile || profile.eo_exam_id !== id || !profile.eo_exam_expires || Date.parse(profile.eo_exam_expires) <= Date.now()) {
     return json({ error: "no_exam" }, 403);
   }
-  return { userId: user.id };
+  return { userId: user.id, kind: profile.exam_kind ?? null, eeUsed: profile.exam_ee_used ?? 0 };
 }
 
 /** Returns an error response when the caller has no open exam pass, otherwise null. */

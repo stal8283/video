@@ -8,7 +8,8 @@ const NAV = [
   { to: "/entrainement/$epreuve", params: { epreuve: "comprehension-ecrite" }, label: "Lecture" },
   { to: "/expression-ecrite", label: "Écrit" },
   { to: "/expression-orale", label: "Oral" },
-  { to: "/guide-algerie", label: "Guide Algérie" },
+  { to: "/examen-blanc", label: "Examen blanc" },
+  { to: "/guide-algerie", label: "Guide" },
   { to: "/tarifs", label: "Tarifs" },
 ] as const;
 
@@ -20,7 +21,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-white/5 bg-[#160f0d]/85 backdrop-blur">
       <div className="mx-auto flex h-[84px] max-w-[1500px] items-center justify-between px-4 sm:px-10">
         <Logo />
-        <nav className="hidden items-center gap-7 lg:flex">
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
           {NAV.map((n) => (
             <Link key={n.label} to={n.to} params={"params" in n ? n.params : undefined} className="text-[15px] font-semibold uppercase tracking-wide text-cream/90 hover:text-coral">
               {n.label}

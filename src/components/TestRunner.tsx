@@ -51,11 +51,23 @@ function speakDocument(item: PublicItem, onEnd: () => void) {
   });
 }
 
-export default function TestRunner({ series, epreuve }: { series: PublicSeries; epreuve: Epreuve }) {
+/**
+ * Reading / listening test. Inside the full mock (`mock`) it starts at once, without the intro,
+ * and hands the graded result back instead of showing it.
+ */
+export default function TestRunner({
+  series,
+  epreuve,
+  mock,
+}: {
+  series: PublicSeries;
+  epreuve: Epreuve;
+  mock?: { onDone: (r: GradeResult) => void };
+}) {
   const user = useUser();
   const isOral = series.skill === "co";
   const n = series.items.length;
-  const [phase, setPhase] = useState<Phase>("intro");
+  const [phase, setPhase] = useState<Phase>(mock ? "running" : "intro");
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(() => Array(n).fill(null));
   const [remaining, setRemaining] = useState(series.durationMin * 60);
@@ -63,7 +75,7 @@ export default function TestRunner({ series, epreuve }: { series: PublicSeries; 
   const [speaking, setSpeaking] = useState(false);
   const [result, setResult] = useState<GradeResult | null>(null);
   const [error, setError] = useState("");
-  const startedAt = useRef(0);
+  const startedAt = useRef(Date.now());
   const answersRef = useRef(answers);
   answersRef.current = answers;
 
@@ -80,6 +92,7 @@ export default function TestRunner({ series, epreuve }: { series: PublicSeries; 
         seriesId: series.id,
         answers: answersRef.current,
         durationSec: Math.round((Date.now() - startedAt.current) / 1000),
+        mock: Boolean(mock),
       }),
     }).catch(() => null);
     if (!r?.ok) {
@@ -87,10 +100,11 @@ export default function TestRunner({ series, epreuve }: { series: PublicSeries; 
       return;
     }
     const data = (await r.json()) as GradeResult;
+    if (data.saved) attemptSaved();
+    if (mock) return mock.onDone(data);
     setResult(data);
     setPhase("done");
-    if (data.saved) attemptSaved();
-  }, [series]);
+  }, [series, mock]);
 
   // Countdown
   useEffect(() => {
@@ -285,7 +299,7 @@ export default function TestRunner({ series, epreuve }: { series: PublicSeries; 
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 py-8 sm:px-10">
-      <div className="sticky top-[84px] z-30 -mx-4 mb-6 flex items-center justify-between gap-4 border-b border-white/10 bg-page/95 px-4 py-4 backdrop-blur sm:-mx-10 sm:px-10">
+      <div className="exam-sticky sticky top-[84px] z-30 -mx-4 mb-6 flex items-center justify-between gap-4 border-b border-white/10 bg-page/95 px-4 py-4 backdrop-blur sm:-mx-10 sm:px-10">
         <div className="min-w-0">
           <p className="truncate text-sm text-muted">{series.label}</p>
           <p className="font-head text-lg font-semibold">
@@ -296,7 +310,7 @@ export default function TestRunner({ series, epreuve }: { series: PublicSeries; 
           {fmt(remaining)}
         </div>
         <button className="btn btn-ghost hidden sm:inline-flex" onClick={confirmFinish}>
-          Terminer
+          {mock ? "Terminer l'épreuve" : "Terminer"}
         </button>
       </div>
 
@@ -355,7 +369,7 @@ export default function TestRunner({ series, epreuve }: { series: PublicSeries; 
                 </button>
               ) : (
                 <button className="btn btn-coral" onClick={confirmFinish}>
-                  Voir mon score
+                  {mock ? "Terminer l'épreuve" : "Voir mon score"}
                 </button>
               )}
             </div>

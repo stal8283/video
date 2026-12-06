@@ -20,7 +20,7 @@ Local confirmation and reset emails land in Mailpit at http://127.0.0.1:54324.
 ## Supabase setup (once)
 
 1. Create a project at https://supabase.com (free tier is enough to start).
-2. **Database**: open *SQL Editor* and run each file of `supabase/migrations/` in order (`20261206000000_init.sql`, then `20261207000000_bank.sql`). (Or `npx supabase link --project-ref <ref> && npx supabase db push`.)
+2. **Database**: open *SQL Editor* and run each file of `supabase/migrations/` in order (`20261206000000_init.sql`, `20261207000000_bank.sql`, then `20261208000000_mock.sql`). (Or `npx supabase link --project-ref <ref> && npx supabase db push`.)
 3. **Auth → URL Configuration**: Site URL `https://tcfreussi.whop.site`, Redirect URLs `https://tcfreussi.whop.site/**`.
 4. **Auth → Providers → Google**: enable it with a Google OAuth client (Google Cloud Console → Credentials → OAuth client ID, type *Web*, authorized redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`).
 5. **Auth → SMTP**: plug in an email provider (Resend, Brevo…). Supabase's built-in sender only sends a couple of emails per hour, which is not enough for sign-up confirmations.
@@ -66,6 +66,7 @@ The `whop()` Vite plugin packs `dist/client` + `dist/server` into the archive Wh
 | `/entrainement/$epreuve/$serie` | Test engine: official timer, question grid, one listen per document, graded on the server, justified corrections |
 | `/expression-ecrite`, `/expression-ecrite/$combo` | Monthly writing combinations: 3 tasks, 60-minute timer, word meters, AI correction per criterion /20 with corrected version |
 | `/guide-algerie` | Taking the TCF in Algeria: the 5 IFA centres, IFAL booking, fee range, scams, exam day, CEFR vs NCLC |
+| `/examen-blanc` | **Full mock exam (2 h 47)**: training convocation, preparation checklist (sound and mic test, fullscreen), entry into an illustrated exam room with the supervisor's spoken instructions, then listening 35 min → reading 60 min → writing 60 min → speaking 12 min in a row, and a final verdict (overall CEFR = weakest skill, NCLC 7 check, all corrections) |
 | `/expression-orale` | **AI speaking examiner** (3 tasks, talking avatar, /20 grade, NCLC, corrections) |
 | `/connexion` | Sign in (email or username + password, Google) and sign up |
 | `/mot-de-passe-oublie`, `/nouveau-mot-de-passe` | Password reset by email, password change |
@@ -79,6 +80,7 @@ The `whop()` Vite plugin packs `dist/client` + `dist/server` into the archive Wh
 | `/api/eo/topics` | Task 2 situations and task 3 topics, without the examiner's fact sheets |
 | `/api/admin/payments` | Admin list / approve / reject |
 | `/api/eo/start` | Spends one speaking simulation and opens a 2-hour exam pass |
+| `/api/mock/start` | Spends one speaking simulation and opens a 4-hour mock pass that also covers the mock's 3 writing corrections (they don't touch the free / daily writing allowance) |
 | `/api/eo/*` | `turn`, `evaluate` (Claude), `tts`, `stt` (ElevenLabs): only answer inside an exam pass |
 
 ### Plans (`src/lib/plans.ts`)
@@ -101,6 +103,12 @@ The `whop()` Vite plugin packs `dist/client` + `dist/server` into the archive Wh
 - Claude (`claude-opus-5-5`) plays the examiner at low effort for fast replies and grades at high effort with a JSON schema. Server-side refusal fallbacks are enabled.
 - The candidate picks a task 2 situation and a task 3 topic, or lets the app draw them. The examiner's fact sheet (task 2) and brief (task 3) are added on the server from the content bank: a stated price never changes, and objections are handled from the sheet.
 - The grader follows the FEI grid (CEFR from the /20 mark) and never gives a punitive zero: a short but comprehensible answer is marked on what was said.
+
+### Full mock (`src/components/mock`, `ExamRoom`, `WritingExam`)
+- The 4 tests run back to back with the official durations; each timer starts when the candidate clicks, and a short pause is allowed between tests. Site header and footer are hidden and leaving the page asks for confirmation.
+- Series not yet done are picked first (Série 1 only on the free plan). Every attempt saved during the mock is marked `mode: "simulation"`; training attempts are `"entrainement"`.
+- Each test can still be taken on its own from `/entrainement/*`, `/expression-ecrite` and `/expression-orale`.
+- Élise is a hand-drawn SVG portrait in a blurred office (video-call framing): lip-sync from the audio level, blinking, gaze and head motion, name plate and live audio meter.
 
 ### Content bank (`src/lib/bank`)
 - `content.server.ts` and `series2.server.ts` are imported as-is from the TCF Canada Simulator beta (mohammedtoufik10-beep/Tcf-prep-app, "Beta v18"). The `.server` suffix keeps them out of the browser bundle: answers, justifications and examiner fact sheets only leave the server after correction.
