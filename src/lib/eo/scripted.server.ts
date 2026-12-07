@@ -83,6 +83,15 @@ const isQuestion = (raw: string, n: string) =>
 
 const JOBS =
   "ingenieur|ingenieure|enseignant|enseignante|professeur|professeure|medecin|infirmier|infirmiere|etudiant|etudiante|comptable|developpeur|developpeuse|informaticien|informaticienne|commercant|commercante|pharmacien|pharmacienne|avocat|avocate|architecte|technicien|technicienne|chauffeur|vendeur|vendeuse|cuisinier|cuisiniere|dentiste|journaliste|fonctionnaire|chercheur|chercheuse|secretaire|banquier|banquiere|electricien|mecanicien|policier|militaire|entrepreneur|gestionnaire|traducteur|traductrice|chef|employe|employee|ouvrier|agriculteur|retraite|retraitee";
+/** Interview questions are skipped when the candidate has already covered the topic. */
+const COVERED: [RegExp, RegExp][] = [
+  [/travail|metier/, new RegExp(`\\b(je travaille|mon travail|mon metier|sans emploi|au chomage|je suis (un |une )?(${JOBS}))\\b`)],
+  [/etudie|filiere/, /\b(j ai etudie|mes etudes|diplome|licence|master|universite|doctorat)\b/],
+  [/famille/, /\b(enfants?|marie|mariee|mon mari|ma femme|mes parents|freres?|soeurs?)\b/],
+  [/temps libre/, /\b(temps libre|week-end|weekend|loisirs?|j aime (lire|faire|jouer|cuisiner|voyager|regarder|ecouter|nager|courir|marcher))\b/],
+  [/ville/, /\b(ma ville|quartier|la ville est)\b/],
+];
+
 const HOBBIES: [RegExp, string][] = [
   [/\b(lis|lire|lecture|livres?|romans?)\b/, "la lecture"],
   [/\b(football|foot|basket|tennis|natation|nage|courir|course|sport|salle de sport|gym)\b/, "le sport"],
@@ -91,15 +100,6 @@ const HOBBIES: [RegExp, string][] = [
   [/\b(musique|chanter|guitare|piano)\b/, "la musique"],
   [/\b(films?|cinema|series?)\b/, "le cinéma"],
   [/\b(marche|randonnee|nature|promenade)\b/, "la marche et la nature"],
-];
-
-/** Interview questions are skipped when the candidate has already covered the topic. */
-const COVERED: [RegExp, RegExp][] = [
-  [/travail|metier/, /\b(je travaille|je suis (un |une )?(\w+)ure?|mon travail|mon metier|je suis employe|je suis sans emploi|au chomage)\b/],
-  [/etudie|filiere/, /\b(j ai etudie|mes etudes|diplome|licence|master|universite|doctorat)\b/],
-  [/famille/, /\b(enfants?|marie|mariee|mon mari|ma femme|mes parents|freres?|soeurs?)\b/],
-  [/temps libre/, /\b(temps libre|week-end|weekend|loisirs?|j aime (lire|faire|jouer|cuisiner|voyager|regarder|ecouter|nager|courir|marcher))\b/],
-  [/ville/, /\b(ma ville|quartier|la ville est)\b/],
 ];
 
 function task1(said: string[], raw: string, n: string, heard: string): string {
@@ -367,7 +367,9 @@ function task3(ref: string, said: string[], raw: string, n: string, heard: strin
     "Selon vous, quelle serait la solution ?",
     "Qu'est-ce qui pourrait vous faire changer d'avis ?",
   );
-  return `${ack(said)} ${fresh(said, options)}`;
+  const next = fresh(said, options);
+  const a = ack(said);
+  return /d'accord/i.test(next) && a === "D'accord." ? `Bien. ${next}` : `${a} ${next}`;
 }
 
 /** "de l'expérience", "du diplôme", "des enfants"… from the article the candidate used. */
