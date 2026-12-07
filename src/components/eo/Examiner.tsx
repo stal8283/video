@@ -28,7 +28,7 @@ interface Transcript {
   lines: Line[];
 }
 
-// Scripted examiner used when no AI key is configured (demo mode).
+// Last-resort questions if the server can't be reached in demo mode.
 const DEMO: Record<TaskId, string[]> = {
   1: [
     "Merci. Que faites-vous dans la vie ?",
@@ -205,14 +205,15 @@ export default function Examiner({ mock }: { mock?: { onDone: (ev: ExaminerResul
 
   const examinerReply = useCallback(
     async (t: Transcript, demoIdx: number): Promise<string> => {
-      if (!config?.ai) return DEMO[t.task][demoIdx % DEMO[t.task].length];
       const res = await fetch("/api/eo/turn", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(t),
-      });
-      if (!res.ok) throw new Error(`turn ${res.status}`);
-      return ((await res.json()) as { text: string }).text;
+      }).catch(() => null);
+      if (res?.ok) return ((await res.json()) as { text: string }).text;
+      // Offline or server down in demo mode: fall back to the canned questions.
+      if (!config?.ai) return DEMO[t.task][demoIdx % DEMO[t.task].length];
+      throw new Error(`turn ${res?.status ?? "network"}`);
     },
     [config],
   );
@@ -387,7 +388,7 @@ export default function Examiner({ mock }: { mock?: { onDone: (ev: ExaminerResul
           {config && !config.ai && (
             <p className="mt-6 rounded-[14px] bg-deep/60 p-4 text-sm">
               <strong>Mode démo :</strong> l&apos;examinatrice IA n&apos;est pas encore activée sur ce serveur. Vous pouvez tester
-              le déroulé avec des questions préenregistrées, sans note finale.
+              le déroulé : l&apos;examinatrice réagit à vos réponses et répond à vos questions à partir de la fiche de la situation, mais sans note finale.
             </p>
           )}
 
