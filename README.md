@@ -20,7 +20,7 @@ Local confirmation and reset emails land in Mailpit at http://127.0.0.1:54324.
 ## Supabase setup (once)
 
 1. Create a project at https://supabase.com (free tier is enough to start).
-2. **Database**: open *SQL Editor* and run each file of `supabase/migrations/` in order (`20261206000000_init.sql`, `20261207000000_bank.sql`, then `20261208000000_mock.sql`). (Or `npx supabase link --project-ref <ref> && npx supabase db push`.)
+2. **Database**: open *SQL Editor* and run each file of `supabase/migrations/` in order (`20261206000000_init.sql`, `20261207000000_bank.sql`, `20261208000000_mock.sql`, then `20261209000000_grants.sql`, which gives the server role access to the tables — newer Supabase projects no longer do it by default). (Or `npx supabase link --project-ref <ref> && npx supabase db push`.)
 3. **Auth → URL Configuration**: Site URL `https://tcfreussi.whop.site`, Redirect URLs `https://tcfreussi.whop.site/**`.
 4. **Auth → Providers → Google**: enable it with a Google OAuth client (Google Cloud Console → Credentials → OAuth client ID, type *Web*, authorized redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`).
 5. **Auth → SMTP**: plug in an email provider (Resend, Brevo…). Supabase's built-in sender only sends a couple of emails per hour, which is not enough for sign-up confirmations.
